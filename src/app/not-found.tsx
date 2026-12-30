@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FileQuestion, Home, Search } from 'lucide-react';
+import { FileQuestion, Home, Upload } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 
@@ -19,10 +19,10 @@ export default function NotFound() {
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link href="/" className="nb-btn bg-[#FFD43B] px-5 py-2.5 text-sm">
-              <Home className="w-4 h-4" /> Back Home
+              <Home className="w-4 h-4" /> Back to Library
             </Link>
-            <Link href="/search" className="nb-btn bg-white px-5 py-2.5 text-sm">
-              <Search className="w-4 h-4" /> Search Papers
+            <Link href="/contribute" className="nb-btn bg-white px-5 py-2.5 text-sm">
+              <Upload className="w-4 h-4" /> Contribute a Paper
             </Link>
           </div>
         </div>

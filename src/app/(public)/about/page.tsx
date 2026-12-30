@@ -45,7 +45,7 @@ export default function AboutPage() {
           administrator.
         </p>
         <div className="pt-2 flex flex-wrap gap-3">
-          <Link href="/years" className="nb-btn bg-[#FFD43B] px-5 py-2.5 text-sm">
+          <Link href="/" className="nb-btn bg-[#FFD43B] px-5 py-2.5 text-sm">
             Explore Repository
           </Link>
           <Link href="/contribute" className="nb-btn bg-white px-5 py-2.5 text-sm">

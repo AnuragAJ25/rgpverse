@@ -86,21 +86,26 @@ export function ContributeForm({
   const [notes, setNotes] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [file, setFile] = useState<File | null>(null);
-  const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submittedRefId, setSubmittedRefId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!file || !file.type.startsWith('image/')) {
-      setFilePreviewUrl(null);
-      return;
+  const filePreviewUrl = useMemo(() => {
+    if (!file) return null;
+    if (file.type.startsWith('image/') || file.type === 'application/pdf') {
+      return URL.createObjectURL(file);
     }
-    const url = URL.createObjectURL(file);
-    setFilePreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
+    return null;
   }, [file]);
+
+  useEffect(() => {
+    return () => {
+      if (filePreviewUrl) {
+        URL.revokeObjectURL(filePreviewUrl);
+      }
+    };
+  }, [filePreviewUrl]);
 
   const filteredSemesters = useMemo(() => {
     if (!academicYearId) return semesters;
@@ -503,40 +508,52 @@ export function ContributeForm({
           />
 
           {file && (
-            <div className="nb-card bg-white p-3 flex flex-col sm:flex-row items-center gap-4 text-left">
-              {filePreviewUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={filePreviewUrl}
-                  alt="Selected paper preview"
-                  className="w-24 h-24 object-cover border-2 border-[#171717] rounded shrink-0"
-                />
-              ) : (
-                <div className="w-16 h-16 bg-[#FFD43B] border-2 border-[#171717] rounded flex flex-col items-center justify-center shrink-0">
-                  <FileText className="w-6 h-6" />
-                  <span className="text-[10px] font-heading font-bold">
-                    PDF
-                  </span>
-                </div>
-              )}
+            <div className="nb-card bg-white p-3 space-y-3 text-left">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {filePreviewUrl && file.type.startsWith('image/') ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={filePreviewUrl}
+                      alt="Selected paper preview"
+                      className="w-20 h-20 object-cover border-2 border-[#171717] rounded shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 bg-[#FFD43B] border-2 border-[#171717] rounded flex flex-col items-center justify-center shrink-0">
+                      <FileText className="w-5 h-5" />
+                      <span className="text-[9px] font-heading font-bold">
+                        PDF
+                      </span>
+                    </div>
+                  )}
 
-              <div className="flex-1 min-w-0">
-                <p className="font-heading font-bold text-sm truncate">
-                  {file.name}
-                </p>
-                <p className="text-xs text-[#525252]">
-                  {file.type || 'document'} • {formatBytes(file.size)}
-                </p>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-heading font-bold text-sm truncate">
+                      {file.name}
+                    </p>
+                    <p className="text-xs text-[#525252]">
+                      {file.type || 'document'} • {formatBytes(file.size)}
+                    </p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setFile(null)}
+                  className="nb-btn bg-[#FF9B9B] px-3 py-1.5 text-xs shrink-0 self-start sm:self-center"
+                  aria-label="Remove selected file"
+                >
+                  <X className="w-3.5 h-3.5" /> Remove
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setFile(null)}
-                className="nb-btn bg-[#FF9B9B] p-1.5 shrink-0"
-                aria-label="Remove selected file"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              {filePreviewUrl && file.type === 'application/pdf' && (
+                <iframe
+                  src={filePreviewUrl}
+                  title="Selected PDF preview"
+                  className="w-full h-64 border-2 border-[#171717] rounded bg-white"
+                />
+              )}
             </div>
           )}
         </div>

@@ -24,13 +24,22 @@ All branch, semester, scheme, and subject mappings are database-driven and seede
 
 ## 1. Local Development Setup
 
-### Prerequisites
+### Frontend-Only Mode (No Supabase Required)
+The frontend runs immediately out of the box using the separated mock data layer (`src/lib/mock/data.ts`) and sample preview PDF (`public/sample-paper.pdf`):
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` to use the full progressive selection flow (**Year → Branch → Semester → Mid Sem 1 / Mid Sem 2 → Subject → Question Papers**), PDF preview/download modal, and `/contribute` mock submission flow.
+
+### Prerequisites for Full Backend Mode (Later)
 - Node.js 20+ (tested on Node 24)
 - A Supabase project ([supabase.com](https://supabase.com))
 
-### Install & Configure
+### Connect Supabase (Optional During Frontend Development)
 ```bash
-npm install
 cp .env.example .env.local
 ```
 

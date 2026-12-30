@@ -62,9 +62,28 @@ function StatusCheckerInner() {
   };
 
   useEffect(() => {
-    if (initialRef) {
-      lookupStatus(initialRef);
-    }
+    if (!initialRef) return;
+    let active = true;
+    const trimmed = initialRef.trim().toUpperCase();
+    if (!trimmed) return;
+
+    fetch(`/api/contributions/status?ref=${encodeURIComponent(trimmed)}`)
+      .then(async (res) => ({ ok: res.ok, data: await res.json() }))
+      .then(({ ok, data }) => {
+        if (!active) return;
+        if (!ok) {
+          setError(data.error || 'Could not find contribution.');
+        } else {
+          setResult(data);
+        }
+      })
+      .catch(() => {
+        if (active) setError('Network error while checking status.');
+      });
+
+    return () => {
+      active = false;
+    };
   }, [initialRef]);
 
   const handleSubmit = (e: React.FormEvent) => {

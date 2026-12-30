@@ -48,8 +48,6 @@ export function SearchBar({
   useEffect(() => {
     const trimmed = query.trim();
     if (trimmed.length < 2) {
-      setSuggestions([]);
-      setOpen(false);
       return;
     }
 
@@ -96,7 +94,14 @@ export function SearchBar({
           <input
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const nextVal = e.target.value;
+              setQuery(nextVal);
+              if (nextVal.trim().length < 2) {
+                setSuggestions([]);
+                setOpen(false);
+              }
+            }}
             onFocus={() => suggestions.length > 0 && setOpen(true)}
             placeholder={placeholder}
             aria-label="Search question papers and subjects"

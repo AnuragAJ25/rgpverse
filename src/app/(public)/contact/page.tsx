@@ -35,12 +35,11 @@ export default function ContactPage() {
             to upload papers directly for moderator review.
           </li>
           <li>
-            <strong>Status Inquiries:</strong> Check your submission anytime on
-            the{' '}
-            <Link href="/contribution-status" className="underline font-bold">
-              Contribution Status Page
-            </Link>
-            .
+            <strong>Browse Library:</strong> Return to the{' '}
+            <Link href="/" className="underline font-bold">
+              Question Paper Library
+            </Link>{' '}
+            to select your Year, Branch, Semester, Mid-Sem, and Subject.
           </li>
           <li>
             <strong>Copyright / Removal Requests:</strong> Contact the site
