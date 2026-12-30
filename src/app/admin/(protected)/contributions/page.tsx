@@ -1,11 +1,11 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import { ContributionsTable } from '@/components/admin/ContributionsTable';
 import type { Contribution } from '@/types/database';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminContributionsPage() {
-  const db = createAdminClient();
+  const db = await createClient();
 
   const { data } = db
     ? await db

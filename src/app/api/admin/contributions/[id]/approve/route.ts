@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getAuthenticatedAdmin } from '@/lib/auth/admin';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import { getExtensionForMime } from '@/lib/validations/contribution';
 
 export async function POST(
@@ -15,7 +15,7 @@ export async function POST(
   }
 
   const { id } = await params;
-  const adminClient = createAdminClient();
+  const adminClient = await createClient();
   if (!adminClient) {
     return NextResponse.json({ error: 'Backend not configured' }, { status: 503 });
   }

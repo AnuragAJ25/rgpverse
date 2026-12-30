@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import {
   createBranchAction,
   toggleBranchActiveAction,
@@ -7,7 +7,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminBranchesPage() {
-  const db = createAdminClient();
+  const db = await createClient();
   const { data: branches } = db
     ? await db.from('branches').select('*').order('display_order')
     : { data: [] };

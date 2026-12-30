@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import { ContributionDetailClient } from '@/components/admin/ContributionDetailClient';
 import type { Contribution, ExaminationType, Subject } from '@/types/database';
 
@@ -13,7 +13,7 @@ export default async function AdminContributionDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const db = createAdminClient();
+  const db = await createClient();
   if (!db) notFound();
 
   const [{ data: contrib }, { data: subjects }, { data: examTypes }] =

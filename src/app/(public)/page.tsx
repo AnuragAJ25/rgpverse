@@ -15,6 +15,8 @@ export default async function HomePage() {
         examTypes={data.examTypes}
         subjects={data.subjects}
         papers={data.papers}
+        loadError={data.loadError}
+        failedTables={data.failedTables}
       />
     </div>
   );

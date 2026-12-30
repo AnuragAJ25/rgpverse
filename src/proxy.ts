@@ -18,6 +18,13 @@ export async function proxy(request: NextRequest) {
     'camera=(), microphone=(), geolocation=()'
   );
 
+  const pathname = request.nextUrl.pathname;
+
+  // Skip Supabase auth session lookup on public student routes
+  if (!pathname.startsWith('/admin')) {
+    return response;
+  }
+
   const { url, anonKey, isConfigured } = getSupabaseEnv();
   if (!isConfigured) {
     return response;
@@ -44,8 +51,6 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
-
   // Protect /admin routes (except /admin/login)
   if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
     if (!user) {
@@ -55,9 +60,18 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  // Redirect already logged-in user away from /admin/login
+  // Only redirect away from /admin/login when user is verified active admin
   if (pathname === '/admin/login' && user) {
-    return NextResponse.redirect(new URL('/admin', request.url));
+    const { data: adminProfile } = await supabase
+      .from('admin_profiles')
+      .select('id')
+      .eq('id', user.id)
+      .eq('is_active', true)
+      .maybeSingle();
+
+    if (adminProfile) {
+      return NextResponse.redirect(new URL('/admin', request.url));
+    }
   }
 
   return response;

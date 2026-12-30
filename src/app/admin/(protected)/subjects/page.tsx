@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import {
   createSubjectAction,
   toggleSubjectArchiveAction,
@@ -7,7 +7,7 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminSubjectsPage() {
-  const db = createAdminClient();
+  const db = await createClient();
 
   const [{ data: subjects }, { data: branches }, { data: semesters }, { data: schemes }] =
     db

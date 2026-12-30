@@ -11,10 +11,8 @@ import {
   FileText,
   BookOpen,
   Eye,
-  Download,
   Upload,
-  X,
-  ExternalLink,
+  AlertTriangle,
   Clock,
   Check,
   RotateCcw,
@@ -27,7 +25,8 @@ import type {
   Semester,
   Subject,
 } from '@/types/database';
-import { formatBytes, getPublicPaperUrl } from '@/lib/utils';
+import { formatBytes } from '@/lib/utils';
+import { ViewOnlyPaperModal } from '@/components/question-papers/ViewOnlyPaperModal';
 
 type StepNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -45,6 +44,8 @@ interface PaperSelectorFlowProps {
   examTypes: ExaminationType[];
   subjects: Subject[];
   papers: QuestionPaper[];
+  loadError?: string | null;
+  failedTables?: string[];
 }
 
 export function PaperSelectorFlow({
@@ -54,6 +55,8 @@ export function PaperSelectorFlow({
   examTypes,
   subjects,
   papers,
+  loadError = null,
+  failedTables = [],
 }: PaperSelectorFlowProps) {
   const [step, setStep] = useState<StepNumber>(1);
   const [selectedYearId, setSelectedYearId] = useState<string | null>(null);
@@ -316,7 +319,33 @@ export function PaperSelectorFlow({
               </p>
             </div>
 
-            {years.length === 0 ? (
+            {loadError ? (
+              <div className="nb-card bg-[#FF9B9B] p-6 space-y-2.5 text-left">
+                <div className="flex items-center gap-2 font-heading font-bold text-lg">
+                  <AlertTriangle className="w-5 h-5 shrink-0" />
+                  <span>Unable to Load Repository Data from Supabase</span>
+                </div>
+                <p className="text-sm font-medium">
+                  The database returned an error while fetching public data:
+                </p>
+                <code className="block bg-white border-2 border-[#171717] rounded p-2.5 text-xs font-mono break-all">
+                  {loadError}
+                </code>
+                {failedTables.length > 0 && (
+                  <p className="text-xs font-medium">
+                    Affected tables: <strong>{failedTables.join(', ')}</strong>
+                  </p>
+                )}
+                {loadError.includes('42501') && (
+                  <p className="text-xs leading-relaxed">
+                    <strong>Hint (PostgreSQL 42501):</strong> RLS SELECT policies
+                    are present, but the <code>anon</code> role may be missing
+                    table-level <code>GRANT SELECT</code> privileges on these
+                    tables.
+                  </p>
+                )}
+              </div>
+            ) : years.length === 0 ? (
               <div className="border-2 border-[#171717] rounded-md p-8 text-center bg-[#F7F6F2]">
                 <p className="font-heading font-bold text-base">
                   No academic years configured in the database yet.
@@ -662,7 +691,6 @@ export function PaperSelectorFlow({
               ) : (
                 <div className="divide-y-2 divide-[#171717] border-2 border-[#171717] rounded-md overflow-hidden bg-white">
                   {availablePapers.map((paper) => {
-                    const url = getPublicPaperUrl(paper.file_path);
                     const isPdf = paper.file_type === 'application/pdf';
                     return (
                       <div
@@ -692,22 +720,10 @@ export function PaperSelectorFlow({
                           <button
                             type="button"
                             onClick={() => setPreviewPaper(paper)}
-                            className="nb-btn bg-white px-3.5 py-2 text-xs flex-1 sm:flex-initial"
+                            className="nb-btn bg-[#FFD43B] px-4 py-2 text-xs flex-1 sm:flex-initial"
                           >
-                            <Eye className="w-4 h-4" /> Preview
+                            <Eye className="w-4 h-4" /> View Paper
                           </button>
-                          {paper.allow_download && url && (
-                            <a
-                              href={url}
-                              download
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="nb-btn bg-[#FFD43B] px-3.5 py-2 text-xs flex-1 sm:flex-initial"
-                            >
-                              <Download className="w-4 h-4" /> Download{' '}
-                              {isPdf ? 'PDF' : ''}
-                            </a>
-                          )}
                         </div>
                       </div>
                     );
@@ -732,85 +748,17 @@ export function PaperSelectorFlow({
         </Link>
       </div>
 
-      {/* Preview Lightbox Modal */}
+      {/* View-Only Preview Modal */}
       {previewPaper && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={previewPaper.title}
-          onClick={() => setPreviewPaper(null)}
-        >
-          <div
-            className="nb-card bg-white w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-4 py-3 bg-[#FFD43B] border-b-2 border-[#171717] flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="font-heading font-bold text-base truncate">
-                  {previewPaper.title}
-                </h3>
-                <p className="text-xs font-medium text-[#171717]/80">
-                  {selectedSubject?.name} • {selectedExamType?.name} •{' '}
-                  {previewPaper.exam_year}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {previewPaper.allow_download && (
-                  <a
-                    href={getPublicPaperUrl(previewPaper.file_path)}
-                    download
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="nb-btn bg-white px-3 py-1.5 text-xs"
-                  >
-                    <Download className="w-3.5 h-3.5" /> Download
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setPreviewPaper(null)}
-                  className="nb-btn bg-white p-1.5"
-                  aria-label="Close preview"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-auto bg-[#F7F6F2] p-4 flex items-center justify-center min-h-[55vh]">
-              {previewPaper.file_type === 'application/pdf' ? (
-                <div className="w-full h-[70vh] flex flex-col gap-3">
-                  <iframe
-                    src={`${getPublicPaperUrl(previewPaper.file_path)}#toolbar=${
-                      previewPaper.allow_download ? 1 : 0
-                    }`}
-                    title={previewPaper.title}
-                    className="w-full flex-1 border-2 border-[#171717] rounded bg-white"
-                  />
-                  {previewPaper.allow_download && (
-                    <a
-                      href={getPublicPaperUrl(previewPaper.file_path)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-heading font-bold self-end hover:underline"
-                    >
-                      Open PDF in new tab{' '}
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={getPublicPaperUrl(previewPaper.file_path)}
-                  alt={previewPaper.title}
-                  className="max-w-full max-h-[75vh] object-contain border-2 border-[#171717] rounded bg-white"
-                />
-              )}
-            </div>
-          </div>
-        </div>
+        <ViewOnlyPaperModal
+          paper={previewPaper}
+          subtitle={
+            selectedSubject && selectedExamType
+              ? `${selectedSubject.name} • ${selectedExamType.name}`
+              : undefined
+          }
+          onClose={() => setPreviewPaper(null)}
+        />
       )}
     </div>
   );

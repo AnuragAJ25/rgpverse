@@ -39,13 +39,15 @@ export function AdminSidebar({ profile }: { profile: AdminProfile }) {
 
   const handleSignOut = async () => {
     try {
+      await fetch('/api/admin/logout', { method: 'POST' });
       const supabase = createClient();
       await supabase.auth.signOut();
-      toast.success('Signed out');
+      toast.success('Signed out securely');
+    } catch {
+      // Proceed to login redirect even if local client signOut fails
+    } finally {
       router.push('/admin/login');
       router.refresh();
-    } catch {
-      router.push('/admin/login');
     }
   };
 

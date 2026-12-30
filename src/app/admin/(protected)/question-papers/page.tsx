@@ -1,4 +1,4 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import {
   deletePaperAction,
   directUploadPaperAction,
@@ -10,7 +10,7 @@ import { formatBytes, getPublicPaperUrl } from '@/lib/utils';
 export const dynamic = 'force-dynamic';
 
 export default async function AdminQuestionPapersPage() {
-  const db = createAdminClient();
+  const db = await createClient();
 
   const [{ data: papers }, { data: subjects }, { data: examTypes }] = db
     ? await Promise.all([

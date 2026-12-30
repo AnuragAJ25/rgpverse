@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { createAdminClient } from '@/lib/supabase/admin';
 import type { AdminProfile } from '@/types/database';
 
 export interface AuthenticatedAdmin {
@@ -9,8 +8,9 @@ export interface AuthenticatedAdmin {
 }
 
 /**
- * Server-side authorization check for admin pages and actions.
- * Verifies Supabase Auth session AND active record in admin_profiles.
+ * Server-side authorization check for admin pages, actions, and API routes.
+ * Uses the authenticated user's Supabase session under RLS (never bypasses RLS).
+ * Verifies BOTH a valid Supabase Auth session AND an active record in admin_profiles.
  */
 export async function getAuthenticatedAdmin(): Promise<AuthenticatedAdmin | null> {
   const supabase = await createClient();
@@ -23,15 +23,12 @@ export async function getAuthenticatedAdmin(): Promise<AuthenticatedAdmin | null
 
   if (error || !user) return null;
 
-  const adminClient = createAdminClient();
-  const db = adminClient ?? supabase;
-
-  const { data: profile, error: profileError } = await db
+  const { data: profile, error: profileError } = await supabase
     .from('admin_profiles')
     .select('*')
     .eq('id', user.id)
     .eq('is_active', true)
-    .single();
+    .maybeSingle();
 
   if (profileError || !profile) return null;
 
@@ -42,9 +39,33 @@ export async function getAuthenticatedAdmin(): Promise<AuthenticatedAdmin | null
 }
 
 export async function requireAdmin(): Promise<AuthenticatedAdmin> {
-  const admin = await getAuthenticatedAdmin();
-  if (!admin) {
+  const supabase = await createClient();
+  if (!supabase) {
     redirect('/admin/login');
   }
-  return admin;
+
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+
+  if (error || !user) {
+    redirect('/admin/login');
+  }
+
+  const { data: profile, error: profileError } = await supabase
+    .from('admin_profiles')
+    .select('*')
+    .eq('id', user.id)
+    .eq('is_active', true)
+    .maybeSingle();
+
+  if (profileError || !profile) {
+    redirect('/admin/login?error=unauthorized');
+  }
+
+  return {
+    userId: user.id,
+    profile: profile as AdminProfile,
+  };
 }

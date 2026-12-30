@@ -3,7 +3,7 @@
 import crypto from 'crypto';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/admin';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import { slugify } from '@/lib/utils';
 import {
   detectFileTypeFromBytes,
@@ -13,11 +13,11 @@ import {
 
 async function getDb() {
   const admin = await requireAdmin();
-  const adminClient = createAdminClient();
-  if (!adminClient) {
-    throw new Error('Supabase service role client is not configured.');
+  const db = await createClient();
+  if (!db) {
+    throw new Error('Supabase client is not configured.');
   }
-  return { admin, db: adminClient };
+  return { admin, db };
 }
 
 export async function togglePaperVisibilityAction(

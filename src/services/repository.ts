@@ -1,4 +1,4 @@
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from '@/lib/supabase/server';
 import { getSupabaseEnv } from '@/lib/supabase/env';
 import {
   MOCK_ACADEMIC_YEARS,
@@ -18,6 +18,17 @@ import type {
   Semester,
   Subject,
 } from '@/types/database';
+
+function logSupabaseQueryError(
+  context: string,
+  table: string,
+  error: { code?: string; message?: string; details?: string | null }
+) {
+  // Safe server-side diagnostic logging: never logs API keys, tokens, cookies, or secrets
+  console.error(
+    `[RGPVERSE Supabase] ${context} failed on "${table}" | code=${error.code ?? 'unknown'} | message=${error.message ?? 'unknown error'}`
+  );
+}
 
 export interface YearSummary extends AcademicYear {
   semesters: Semester[];
@@ -43,10 +54,12 @@ export interface SelectorBootstrapData {
   examTypes: ExaminationType[];
   subjects: Subject[];
   papers: QuestionPaper[];
+  loadError: string | null;
+  failedTables: string[];
 }
 
 export async function getSelectorBootstrapData(): Promise<SelectorBootstrapData> {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   if (!supabase) {
     return {
       configured: true,
@@ -56,16 +69,18 @@ export async function getSelectorBootstrapData(): Promise<SelectorBootstrapData>
       examTypes: MOCK_EXAM_TYPES,
       subjects: MOCK_SUBJECTS,
       papers: MOCK_QUESTION_PAPERS,
+      loadError: null,
+      failedTables: [],
     };
   }
 
   const [
-    { data: years },
-    { data: branches },
-    { data: semesters },
-    { data: examTypes },
-    { data: subjects },
-    { data: papers },
+    yearsRes,
+    branchesRes,
+    semestersRes,
+    examTypesRes,
+    subjectsRes,
+    papersRes,
   ] = await Promise.all([
     supabase
       .from('academic_years')
@@ -89,7 +104,9 @@ export async function getSelectorBootstrapData(): Promise<SelectorBootstrapData>
       .order('display_order'),
     supabase
       .from('subjects')
-      .select('*, schemes(name, scheme_code, admission_year_label, verification_status)')
+      .select(
+        '*, schemes(name, scheme_code, admission_year_label, verification_status)'
+      )
       .eq('is_active', true)
       .eq('is_archived', false)
       .eq('verification_status', 'verified')
@@ -103,19 +120,43 @@ export async function getSelectorBootstrapData(): Promise<SelectorBootstrapData>
       .order('created_at', { ascending: false }),
   ]);
 
+  const queryResults = [
+    { table: 'academic_years', error: yearsRes.error },
+    { table: 'branches', error: branchesRes.error },
+    { table: 'semesters', error: semestersRes.error },
+    { table: 'examination_types', error: examTypesRes.error },
+    { table: 'subjects', error: subjectsRes.error },
+    { table: 'question_papers', error: papersRes.error },
+  ];
+
+  const failedTables: string[] = [];
+  let firstErrorMessage: string | null = null;
+
+  for (const { table, error } of queryResults) {
+    if (error) {
+      logSupabaseQueryError('getSelectorBootstrapData', table, error);
+      failedTables.push(table);
+      if (!firstErrorMessage) {
+        firstErrorMessage = `${error.code ?? 'ERROR'}: ${error.message}`;
+      }
+    }
+  }
+
   return {
     configured: true,
-    years: (years ?? []) as AcademicYear[],
-    branches: (branches ?? []) as Branch[],
-    semesters: (semesters ?? []) as Semester[],
-    examTypes: (examTypes ?? []) as ExaminationType[],
-    subjects: (subjects ?? []) as Subject[],
-    papers: (papers ?? []) as QuestionPaper[],
+    years: (yearsRes.data ?? []) as AcademicYear[],
+    branches: (branchesRes.data ?? []) as Branch[],
+    semesters: (semestersRes.data ?? []) as Semester[],
+    examTypes: (examTypesRes.data ?? []) as ExaminationType[],
+    subjects: (subjectsRes.data ?? []) as Subject[],
+    papers: (papersRes.data ?? []) as QuestionPaper[],
+    loadError: firstErrorMessage,
+    failedTables,
   };
 }
 
 export async function getHomeOverviewData() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   if (!supabase) {
     const paperCountBySubject = new Map<string, number>();
     for (const p of MOCK_QUESTION_PAPERS) {
@@ -308,7 +349,7 @@ export async function getHomeOverviewData() {
 }
 
 export async function getYearBySlug(yearSlug: string) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   if (!supabase) {
     const year = MOCK_ACADEMIC_YEARS.find((y) => y.slug === yearSlug);
     if (!year) return null;
@@ -376,7 +417,7 @@ export async function getYearBySlug(yearSlug: string) {
 }
 
 export async function getBranchBySlug(branchSlug: string) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   if (!supabase) {
     const branch = MOCK_BRANCHES.find((b) => b.slug === branchSlug);
     if (!branch) return null;
@@ -433,7 +474,7 @@ export async function getBranchSemesterDetail(
   branchSlug: string,
   semesterSlug: string
 ) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   if (!supabase) {
     const branch = MOCK_BRANCHES.find((b) => b.slug === branchSlug);
     const sem = MOCK_SEMESTERS.find((s) => s.slug === semesterSlug);
@@ -517,7 +558,7 @@ export async function getBranchSemesterDetail(
 }
 
 export async function getSubjectBySlug(subjectSlug: string) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   if (!supabase) {
     const subject = MOCK_SUBJECTS.find((s) => s.slug === subjectSlug);
     if (!subject) return null;

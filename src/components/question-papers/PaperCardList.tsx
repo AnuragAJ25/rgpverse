@@ -5,14 +5,12 @@ import {
   FileText,
   Image as ImageIcon,
   Eye,
-  Download,
   Calendar,
-  X,
   CheckCircle2,
-  ExternalLink,
 } from 'lucide-react';
 import type { QuestionPaper } from '@/types/database';
 import { formatBytes, getPublicPaperUrl } from '@/lib/utils';
+import { ViewOnlyPaperModal } from '@/components/question-papers/ViewOnlyPaperModal';
 
 interface PaperCardListProps {
   papers: QuestionPaper[];
@@ -59,7 +57,8 @@ export function PaperCardList({
               <button
                 type="button"
                 onClick={() => setPreviewPaper(paper)}
-                className="relative h-44 bg-[#F7F6F2] border-b-2 border-[#171717] flex items-center justify-center overflow-hidden group text-left w-full cursor-pointer"
+                onContextMenu={(e) => e.preventDefault()}
+                className="relative h-44 bg-[#F7F6F2] border-b-2 border-[#171717] flex items-center justify-center overflow-hidden group text-left w-full cursor-pointer select-none"
               >
                 {!isPdf && url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -67,7 +66,9 @@ export function PaperCardList({
                     src={url}
                     alt={paper.title}
                     loading="lazy"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                    draggable={false}
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200 select-none"
                   />
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-[#525252]">
@@ -82,7 +83,7 @@ export function PaperCardList({
                   </div>
                 )}
                 <span className="absolute bottom-2.5 right-2.5 nb-badge bg-white">
-                  <Eye className="w-3.5 h-3.5" /> Preview
+                  <Eye className="w-3.5 h-3.5" /> View Only
                 </span>
               </button>
 
@@ -122,18 +123,6 @@ export function PaperCardList({
                   >
                     <Eye className="w-3.5 h-3.5" /> View Paper
                   </button>
-                  {paper.allow_download && url && (
-                    <a
-                      href={url}
-                      download
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="nb-btn bg-white px-3 py-2 text-xs"
-                      aria-label={`Download ${paper.title}`}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                    </a>
-                  )}
                 </div>
               </div>
             </article>
@@ -141,85 +130,12 @@ export function PaperCardList({
         })}
       </div>
 
-      {/* Lightbox Modal */}
+      {/* View-Only Preview Modal */}
       {previewPaper && (
-        <div
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={previewPaper.title}
-          onClick={() => setPreviewPaper(null)}
-        >
-          <div
-            className="nb-card bg-white w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-4 py-3 bg-[#FFD43B] border-b-2 border-[#171717] flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <h3 className="font-heading font-bold text-base truncate">
-                  {previewPaper.title}
-                </h3>
-                <p className="text-xs font-medium text-[#171717]/80">
-                  {previewPaper.exam_session
-                    ? `${previewPaper.exam_session} `
-                    : ''}
-                  {previewPaper.exam_year} •{' '}
-                  {formatBytes(previewPaper.file_size_bytes)}
-                </p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {previewPaper.allow_download && (
-                  <a
-                    href={getPublicPaperUrl(previewPaper.file_path)}
-                    download
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="nb-btn bg-white px-3 py-1.5 text-xs"
-                  >
-                    <Download className="w-3.5 h-3.5" /> Download
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setPreviewPaper(null)}
-                  className="nb-btn bg-white p-1.5"
-                  aria-label="Close preview"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex-1 overflow-auto bg-[#F7F6F2] p-4 flex items-center justify-center min-h-[55vh]">
-              {previewPaper.file_type === 'application/pdf' ? (
-                <div className="w-full h-[70vh] flex flex-col gap-3">
-                  <iframe
-                    src={`${getPublicPaperUrl(previewPaper.file_path)}#toolbar=${previewPaper.allow_download ? 1 : 0}`}
-                    title={previewPaper.title}
-                    className="w-full flex-1 border-2 border-[#171717] rounded bg-white"
-                  />
-                  {previewPaper.allow_download && (
-                    <a
-                      href={getPublicPaperUrl(previewPaper.file_path)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-heading font-bold self-end hover:underline"
-                    >
-                      Open PDF in new tab <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
-                  )}
-                </div>
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={getPublicPaperUrl(previewPaper.file_path)}
-                  alt={previewPaper.title}
-                  className="max-w-full max-h-[75vh] object-contain border-2 border-[#171717] rounded bg-white"
-                />
-              )}
-            </div>
-          </div>
-        </div>
+        <ViewOnlyPaperModal
+          paper={previewPaper}
+          onClose={() => setPreviewPaper(null)}
+        />
       )}
     </>
   );

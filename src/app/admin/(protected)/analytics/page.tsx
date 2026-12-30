@@ -1,9 +1,9 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminAnalyticsPage() {
-  const db = createAdminClient();
+  const db = await createClient();
   const [{ data: logs }, { data: contribs }] = db
     ? await Promise.all([
         db

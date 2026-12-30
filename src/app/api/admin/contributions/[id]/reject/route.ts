@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAuthenticatedAdmin } from '@/lib/auth/admin';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 
 export async function POST(
   request: NextRequest,
@@ -12,7 +12,7 @@ export async function POST(
   }
 
   const { id } = await params;
-  const adminClient = createAdminClient();
+  const adminClient = await createClient();
   if (!adminClient) {
     return NextResponse.json({ error: 'Backend not configured' }, { status: 503 });
   }

@@ -1,10 +1,10 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import { updateSemesterStatusAction } from '@/app/admin/actions';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminSemestersPage() {
-  const db = createAdminClient();
+  const db = await createClient();
   const { data: semesters } = db
     ? await db
         .from('semesters')

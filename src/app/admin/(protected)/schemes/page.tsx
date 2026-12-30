@@ -1,10 +1,10 @@
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import { updateSchemeStatusAction } from '@/app/admin/actions';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminSchemesPage() {
-  const db = createAdminClient();
+  const db = await createClient();
   const { data: schemes } = db
     ? await db
         .from('schemes')

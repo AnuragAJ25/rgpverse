@@ -1,12 +1,12 @@
 import { requireAdmin } from '@/lib/auth/admin';
-import { createAdminClient } from '@/lib/supabase/admin';
+import { createClient } from '@/lib/supabase/server';
 import { updateSiteSettingAction } from '@/app/admin/actions';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminSettingsPage() {
   const { profile } = await requireAdmin();
-  const db = createAdminClient();
+  const db = await createClient();
   const { data: settings } = db
     ? await db.from('site_settings').select('*').order('key')
     : { data: [] };
