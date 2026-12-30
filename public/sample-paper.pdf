@@ -1,0 +1,43 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 1152 >>
+stream
+BT /F1 14 Tf 72 740 Td (RGPV BHOPAL - SAMPLE MID SEMESTER QUESTION PAPER) Tj ET
+BT /F1 11 Tf 72 716 Td (RGPVERSE Frontend Development Preview Document) Tj ET
+BT /F1 10 Tf 72 696 Td (------------------------------------------------------------) Tj ET
+BT /F1 11 Tf 72 672 Td (Time: 1 Hour 30 Minutes                 Maximum Marks: 20) Tj ET
+BT /F1 10 Tf 72 648 Td (Note: Attempt any four questions. All questions carry equal marks.) Tj ET
+BT /F1 11 Tf 72 610 Td (Q1. Explain the fundamental concepts and architecture with a diagram.) Tj ET
+BT /F1 11 Tf 72 578 Td (Q2. Differentiate between key approaches and state their applications.) Tj ET
+BT /F1 11 Tf 72 546 Td (Q3. Solve the numerical/design problem using standard RGPV procedure.) Tj ET
+BT /F1 11 Tf 72 514 Td (Q4. Write short notes on: \\(a\\) Core Principle  \\(b\\) Practical Limitations) Tj ET
+BT /F1 11 Tf 72 482 Td (Q5. Discuss performance trade-offs and real-world engineering examples.) Tj ET
+BT /F1 10 Tf 72 444 Td (------------------------------------------------------------) Tj ET
+BT /F1 9 Tf 72 420 Td (This is a sample PDF generated for RGPVERSE UI preview & download testing.) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000001444 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1514
+%%EOF
