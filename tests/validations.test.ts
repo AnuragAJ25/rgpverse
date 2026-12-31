@@ -3,7 +3,11 @@ import {
   contributionMetadataSchema,
   detectFileTypeFromBytes,
   generateReferenceId,
+  MAX_FILE_SIZE_BYTES,
+  validateSubAdminUploadFile,
 } from '../src/lib/validations/contribution';
+import { resolveFirstYearSubjects } from '../src/lib/first-year';
+import { MOCK_SUBJECTS } from '../src/lib/mock/data';
 import { checkRateLimit } from '../src/lib/rate-limit';
 import { slugify } from '../src/lib/utils';
 
@@ -63,5 +67,72 @@ describe('RGPVERSE Validation & Security Helpers', () => {
     expect(slugify('CS-501 Theory of Computation')).toBe(
       'cs-501-theory-of-computation'
     );
+  });
+
+  it('validates Sub-Admin uploads for PDF, JPG, JPEG, and PNG and rejects spoofed or oversized files', () => {
+    const pdfBuf = Buffer.from('%PDF-1.7\n%sample');
+    const jpgBuf = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    const pngBuf = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+    const webpBuf = Buffer.from([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50]);
+    const scriptBuf = Buffer.from('<script>alert(1)</script>');
+
+    expect(validateSubAdminUploadFile('paper.pdf', 'application/pdf', pdfBuf)).toEqual({
+      ok: true,
+      mime: 'application/pdf',
+      extension: 'pdf',
+    });
+    expect(validateSubAdminUploadFile('page1.jpg', 'image/jpeg', jpgBuf)).toEqual({
+      ok: true,
+      mime: 'image/jpeg',
+      extension: 'jpg',
+    });
+    expect(validateSubAdminUploadFile('page2.JPEG', 'image/jpeg', jpgBuf)).toEqual({
+      ok: true,
+      mime: 'image/jpeg',
+      extension: 'jpeg',
+    });
+    expect(validateSubAdminUploadFile('scan.png', 'image/png', pngBuf)).toEqual({
+      ok: true,
+      mime: 'image/png',
+      extension: 'png',
+    });
+
+    // Spoofed MIME / mismatched extension / unsupported WebP / oversized
+    expect(validateSubAdminUploadFile('evil.pdf', 'application/pdf', scriptBuf).ok).toBe(false);
+    expect(validateSubAdminUploadFile('fake.jpg', 'image/jpeg', pngBuf).ok).toBe(false);
+    expect(validateSubAdminUploadFile('scan.png', 'application/pdf', pngBuf).ok).toBe(false);
+    expect(validateSubAdminUploadFile('photo.webp', 'image/webp', webpBuf).ok).toBe(false);
+
+    const oversized = Buffer.alloc(MAX_FILE_SIZE_BYTES + 1);
+    oversized.set(pdfBuf, 0);
+    expect(validateSubAdminUploadFile('huge.pdf', 'application/pdf', oversized).ok).toBe(false);
+  });
+
+  it('resolves all 10 First Year Group A & B subjects without duplicates', () => {
+    const resolved = resolveFirstYearSubjects(
+      MOCK_SUBJECTS,
+      new Set(['sem-1', 'sem-2'])
+    );
+    expect(resolved).toHaveLength(10);
+    const groupA = resolved.filter((r) => r.slot.group === 'group_a');
+    const groupB = resolved.filter((r) => r.slot.group === 'group_b');
+    expect(groupA.map((r) => r.slot.code)).toEqual([
+      'BT101',
+      'BT102',
+      'BT103',
+      'BT104',
+      'BT105',
+    ]);
+    expect(groupB.map((r) => r.slot.code)).toEqual([
+      'BT201',
+      'BT202',
+      'BT203',
+      'BT204',
+      'BT205',
+    ]);
+    expect(groupA[2].slot.categoryCode).toBe('HSMC-1');
+    expect(groupA[2].slot.name).toBe('English for Communication');
+    expect(groupB[3].slot.categoryCode).toBe('ESC-5');
+    expect(groupB[3].slot.name).toBe('Basic Civil Engineering & Mechanics');
   });
 });
