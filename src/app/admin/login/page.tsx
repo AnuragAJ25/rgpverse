@@ -42,18 +42,19 @@ function AdminLoginForm() {
         return;
       }
 
-      // Verify authorized active admin profile under RLS before allowing entry
+      // Verify authorized active Admin profile (super_admin or moderator) under RLS
       const { data: profile, error: profileError } = await supabase
         .from('admin_profiles')
-        .select('id, is_active')
+        .select('id, role, is_active')
         .eq('id', authData.user.id)
+        .in('role', ['super_admin', 'moderator'])
         .eq('is_active', true)
         .maybeSingle();
 
       if (profileError || !profile) {
         await supabase.auth.signOut();
         setError(
-          'This account is not authorized to access the RGPVERSE Admin Dashboard.'
+          'This account is not authorized to access the Admin Dashboard. Sub-Admins should use Sub-Admin Login.'
         );
         toast.error('Access denied: not an authorized admin');
         setLoading(false);
@@ -146,8 +147,10 @@ function AdminLoginForm() {
       </form>
 
       <p className="text-[11px] text-[#525252] text-center">
-        Public registration is disabled. Students do not need an account to
-        browse or contribute question papers.
+        Public registration is disabled. Uploading as a contributor?{' '}
+        <Link href="/sub-admin/login" className="underline font-semibold text-[#171717]">
+          Sub-Admin Login
+        </Link>
       </p>
     </div>
   );

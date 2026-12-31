@@ -1,55 +1,69 @@
 import type { Metadata } from 'next';
-import { getSelectorBootstrapData } from '@/services/repository';
-import { getSupabaseEnv } from '@/lib/supabase/env';
+import Link from 'next/link';
+import { Mail, ArrowLeft } from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-import { ContributeForm } from '@/components/contributions/ContributeForm';
+
+const CONTRIBUTION_EMAIL =
+  process.env.NEXT_PUBLIC_CONTRIBUTION_EMAIL?.trim() ||
+  'contributions@rgpverse.in';
 
 export const metadata: Metadata = {
   title: 'Contribute to RGPVERSE',
   description:
-    'Share RGPV Mid Sem 1 and Mid Sem 2 question papers without creating an account.',
+    'Share RGPV Mid Sem 1 and Mid Sem 2 question papers via our official contribution email.',
 };
 
-export default async function ContributePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ subject?: string; exam?: string }>;
-}) {
-  const { subject: initialSubjectId, exam: initialExamSlug } =
-    await searchParams;
-
-  const data = await getSelectorBootstrapData();
-  const isMockMode = !getSupabaseEnv().isConfigured;
+export default function ContributePage() {
+  const mailtoHref = `mailto:${CONTRIBUTION_EMAIL}?subject=${encodeURIComponent(
+    'RGPVERSE Question Paper Contribution'
+  )}`;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
       <Breadcrumbs
         items={[{ label: 'Contribute' }]}
         backHref="/"
         backLabel="Home"
       />
 
-      <div className="mb-8 space-y-2">
-        <span className="nb-badge bg-[#FFD43B]">No Login Required</span>
-        <h1 className="font-heading font-bold text-3xl sm:text-4xl">
-          Contribute to RGPVERSE
-        </h1>
-        <p className="text-[#525252] text-base sm:text-lg">
-          Help fellow RGPV students by sharing question papers from your
-          examinations. All submissions are reviewed before publication.
-        </p>
-      </div>
+      <div className="nb-card bg-white p-6 sm:p-8 space-y-5">
+        <div className="space-y-2">
+          <span className="nb-badge bg-[#FFD43B]">Verified Submissions</span>
+          <h1 className="font-heading font-bold text-3xl sm:text-4xl">
+            Contribute via Email
+          </h1>
+          <p className="text-sm sm:text-base text-[#525252]">
+            To keep RGPVERSE accurate and spam-free, public file uploads are
+            disabled. Please email your question paper PDF or clear images to:
+          </p>
+        </div>
 
-      <ContributeForm
-        years={data.years}
-        branches={data.branches}
-        semesters={data.semesters}
-        subjects={data.subjects}
-        examTypes={data.examTypes}
-        initialSubjectId={initialSubjectId}
-        initialExamSlug={initialExamSlug}
-        mockMode={isMockMode}
-      />
+        <div className="nb-card bg-[#F7F6F2] p-4 flex flex-wrap items-center justify-between gap-3">
+          <code className="font-heading font-bold text-base sm:text-lg break-all">
+            {CONTRIBUTION_EMAIL}
+          </code>
+          <a href={mailtoHref} className="nb-btn bg-[#FFD43B] px-4 py-2 text-xs sm:text-sm">
+            <Mail className="w-4 h-4" /> Send Email
+          </a>
+        </div>
+
+        <div className="text-xs sm:text-sm text-[#525252] space-y-1.5 bg-[#B8E0F5]/30 border-2 border-[#171717] rounded-md p-4">
+          <p className="font-heading font-bold text-[#171717]">
+            Please include:
+          </p>
+          <ul className="list-disc list-inside space-y-1">
+            <li>Academic Year, Branch &amp; Semester</li>
+            <li>Subject Code &amp; Subject Name</li>
+            <li>Mid Sem 1 or Mid Sem 2 &amp; Examination Year</li>
+          </ul>
+        </div>
+
+        <div className="pt-2">
+          <Link href="/" className="nb-btn bg-white px-4 py-2 text-xs sm:text-sm">
+            <ArrowLeft className="w-4 h-4" /> Back to Library
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 export type VerificationStatus = 'verified' | 'pending_verification';
 export type ContributionStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
-export type AdminRole = 'super_admin' | 'moderator';
+export type AdminRole = 'super_admin' | 'moderator' | 'sub_admin';
 
 export interface AcademicYear {
   id: string;
@@ -60,6 +60,8 @@ export interface Subject {
   is_elective: boolean;
   elective_group: string | null;
   elective_options: string[];
+  first_year_group?: 'group_a' | 'group_b' | null;
+  category_code?: string | null;
   has_mid_sem_1: boolean;
   has_mid_sem_2: boolean;
   verification_status: VerificationStatus;
@@ -124,6 +126,7 @@ export interface Contribution {
   reviewed_by_admin_id: string | null;
   reviewed_at: string | null;
   published_paper_id: string | null;
+  uploaded_by_user_id?: string | null;
   created_at: string;
   updated_at: string;
   academic_years?: AcademicYear;

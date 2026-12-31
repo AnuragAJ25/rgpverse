@@ -15,6 +15,7 @@ import {
   LogOut,
   ExternalLink,
   GraduationCap,
+  Users,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { createClient } from '@/lib/supabase/client';
@@ -25,6 +26,7 @@ const adminNav = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { href: '/admin/contributions', label: 'Contributions', icon: Inbox },
   { href: '/admin/question-papers', label: 'Question Papers', icon: FileText },
+  { href: '/admin/sub-admins', label: 'Sub-Admins', icon: Users },
   { href: '/admin/subjects', label: 'Subjects', icon: BookOpen },
   { href: '/admin/branches', label: 'Branches', icon: GitBranch },
   { href: '/admin/semesters', label: 'Semesters', icon: Calendar },

@@ -8,6 +8,19 @@ export const ALLOWED_MIME_TYPES = [
   'application/pdf',
 ] as const;
 
+export const SUB_ADMIN_ALLOWED_MIMES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+] as const;
+
+export const SUB_ADMIN_ALLOWED_EXTENSIONS = [
+  'pdf',
+  'jpg',
+  'jpeg',
+  'png',
+] as const;
+
 export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export const contributionMetadataSchema = z.object({
@@ -96,6 +109,94 @@ export function getExtensionForMime(mime: string): string {
     default:
       return 'bin';
   }
+}
+
+export type SubAdminValidatedFile =
+  | {
+      ok: true;
+      mime: (typeof SUB_ADMIN_ALLOWED_MIMES)[number];
+      extension: (typeof SUB_ADMIN_ALLOWED_EXTENSIONS)[number];
+    }
+  | { ok: false; error: string };
+
+/**
+ * Validates Sub-Admin upload file extension, declared MIME type, and actual magic bytes.
+ * Rejects unsupported, spoofed, or mismatched files.
+ */
+export function validateSubAdminUploadFile(
+  fileName: string,
+  declaredMime: string,
+  buffer: Buffer
+): SubAdminValidatedFile {
+  if (buffer.length === 0 || buffer.length > MAX_FILE_SIZE_BYTES) {
+    return {
+      ok: false,
+      error: 'File size must be between 1 byte and 10 MB.',
+    };
+  }
+
+  const rawExt = fileName.split('.').pop()?.toLowerCase() || '';
+  if (
+    !SUB_ADMIN_ALLOWED_EXTENSIONS.includes(
+      rawExt as (typeof SUB_ADMIN_ALLOWED_EXTENSIONS)[number]
+    )
+  ) {
+    return {
+      ok: false,
+      error:
+        'Unsupported file extension. Allowed formats: PDF, JPG, JPEG, PNG.',
+    };
+  }
+
+  const ext = rawExt as (typeof SUB_ADMIN_ALLOWED_EXTENSIONS)[number];
+  const detectedMime = detectFileTypeFromBytes(buffer);
+
+  if (
+    !detectedMime ||
+    !SUB_ADMIN_ALLOWED_MIMES.includes(
+      detectedMime as (typeof SUB_ADMIN_ALLOWED_MIMES)[number]
+    )
+  ) {
+    return {
+      ok: false,
+      error:
+        'Invalid or unsupported file signature. Allowed formats: PDF, JPG, JPEG, PNG.',
+    };
+  }
+
+  // Verify extension matches detected magic-byte MIME type
+  const extMatchesDetected =
+    (detectedMime === 'application/pdf' && ext === 'pdf') ||
+    (detectedMime === 'image/jpeg' && (ext === 'jpg' || ext === 'jpeg')) ||
+    (detectedMime === 'image/png' && ext === 'png');
+
+  if (!extMatchesDetected) {
+    return {
+      ok: false,
+      error:
+        'File extension does not match the actual file content. Upload rejected.',
+    };
+  }
+
+  // Verify browser-declared MIME type (when provided) matches detected magic-byte MIME type
+  const normalizedDeclared = declaredMime.trim().toLowerCase();
+  if (
+    normalizedDeclared &&
+    normalizedDeclared !== 'application/octet-stream' &&
+    normalizedDeclared !== detectedMime
+  ) {
+    return {
+      ok: false,
+      error:
+        'Declared MIME type does not match the actual file content. Upload rejected.',
+    };
+  }
+
+  return {
+    ok: true,
+    mime: detectedMime as (typeof SUB_ADMIN_ALLOWED_MIMES)[number],
+    extension: ext,
+  };
 }
 
 export function generateReferenceId(): string {

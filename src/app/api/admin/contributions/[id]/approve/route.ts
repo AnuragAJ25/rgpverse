@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { getAuthenticatedAdmin } from '@/lib/auth/admin';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { getExtensionForMime } from '@/lib/validations/contribution';
 
 export async function POST(
@@ -11,7 +12,10 @@ export async function POST(
 ) {
   const admin = await getAuthenticatedAdmin();
   if (!admin) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    return NextResponse.json(
+      { error: 'Unauthorized: Active Admin session required.' },
+      { status: 401 }
+    );
   }
 
   const { id } = await params;
@@ -19,6 +23,7 @@ export async function POST(
   if (!adminClient) {
     return NextResponse.json({ error: 'Backend not configured' }, { status: 503 });
   }
+  const storageClient = createAdminClient() ?? adminClient;
 
   const body = await request.json().catch(() => ({}));
   const allowDownload = Boolean(body.allowDownload);
@@ -65,23 +70,29 @@ export async function POST(
   }
 
   // Download from private bucket
-  const { data: fileBlob, error: downloadError } = await adminClient.storage
+  const { data: fileBlob, error: downloadError } = await storageClient.storage
     .from('contributions-private')
     .download(contrib.file_path);
 
   if (downloadError || !fileBlob) {
+    console.error(
+      `[RGPVERSE Approve] private download failed for ${id}: ${downloadError?.message ?? 'empty blob'}`
+    );
     return NextResponse.json(
       { error: 'Failed to retrieve file from private storage.' },
       { status: 500 }
     );
   }
 
-  const ext = getExtensionForMime(contrib.file_type);
+  const rawExt = contrib.file_path.split('.').pop()?.toLowerCase() || '';
+  const ext = ['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(rawExt)
+    ? rawExt
+    : getExtensionForMime(contrib.file_type);
   const publicPath = `${contrib.exam_year}/${contrib.subject_id}/${crypto.randomUUID()}.${ext}`;
   const buffer = Buffer.from(await fileBlob.arrayBuffer());
 
   // Upload to public bucket
-  const { error: uploadError } = await adminClient.storage
+  const { error: uploadError } = await storageClient.storage
     .from('question-papers-public')
     .upload(publicPath, buffer, {
       contentType: contrib.file_type,
@@ -90,6 +101,9 @@ export async function POST(
     });
 
   if (uploadError) {
+    console.error(
+      `[RGPVERSE Approve] public upload failed for ${id}: ${uploadError.message}`
+    );
     return NextResponse.json(
       { error: 'Failed to publish file to public storage.' },
       { status: 500 }

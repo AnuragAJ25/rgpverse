@@ -27,6 +27,7 @@ export function ContributionDetailClient({
 }: ContributionDetailClientProps) {
   const router = useRouter();
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const [loadingPreview, setLoadingPreview] = useState(true);
 
   const [paperTitle, setPaperTitle] = useState(contribution.paper_title || '');
@@ -45,13 +46,62 @@ export function ContributionDetailClient({
   const [allowDownload, setAllowDownload] = useState(false);
   const [busy, setBusy] = useState(false);
 
+  const loadPreview = async () => {
+    setLoadingPreview(true);
+    setPreviewError(null);
+    try {
+      const res = await fetch(`/api/admin/contributions/${contribution.id}/preview`, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.signedUrl) {
+        setPreviewUrl(null);
+        setPreviewError(data.error || 'Preview unavailable');
+        return;
+      }
+      setPreviewUrl(data.signedUrl);
+    } catch {
+      setPreviewUrl(null);
+      setPreviewError('Network error while loading preview.');
+    } finally {
+      setLoadingPreview(false);
+    }
+  };
+
   useEffect(() => {
-    fetch(`/api/admin/contributions/${contribution.id}/preview`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.signedUrl) setPreviewUrl(data.signedUrl);
+    let active = true;
+    fetch(`/api/admin/contributions/${contribution.id}/preview`, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+    })
+      .then(async (res) => ({
+        ok: res.ok,
+        data: await res.json().catch(() => ({})),
+      }))
+      .then(({ ok, data }) => {
+        if (!active) return;
+        if (!ok || !data.signedUrl) {
+          setPreviewUrl(null);
+          setPreviewError(data.error || 'Preview unavailable');
+        } else {
+          setPreviewUrl(data.signedUrl);
+          setPreviewError(null);
+        }
       })
-      .finally(() => setLoadingPreview(false));
+      .catch(() => {
+        if (active) {
+          setPreviewUrl(null);
+          setPreviewError('Network error while loading preview.');
+        }
+      })
+      .finally(() => {
+        if (active) setLoadingPreview(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, [contribution.id]);
 
   const saveMetadata = async () => {
@@ -59,6 +109,7 @@ export function ContributionDetailClient({
     try {
       const res = await fetch(`/api/admin/contributions/${contribution.id}`, {
         method: 'PATCH',
+        credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           paper_title: paperTitle,
@@ -86,6 +137,7 @@ export function ContributionDetailClient({
         `/api/admin/contributions/${contribution.id}/approve`,
         {
           method: 'POST',
+          credentials: 'same-origin',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ allowDownload, moderationNotes }),
         }
@@ -115,6 +167,8 @@ export function ContributionDetailClient({
         `/api/admin/contributions/${contribution.id}/reject`,
         {
           method: 'POST',
+          credentials: 'same-origin',
+          cache: 'no-store',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ rejectionReason, moderationNotes }),
         }
@@ -141,6 +195,8 @@ export function ContributionDetailClient({
     try {
       const res = await fetch(`/api/admin/contributions/${contribution.id}`, {
         method: 'DELETE',
+        credentials: 'same-origin',
+        cache: 'no-store',
       });
       if (!res.ok) throw new Error('Delete failed');
       toast.success('Contribution deleted');
@@ -168,7 +224,18 @@ export function ContributionDetailClient({
           {loadingPreview ? (
             <Loader2 className="w-8 h-8 animate-spin" />
           ) : !previewUrl ? (
-            <p className="text-sm text-[#525252]">Preview unavailable</p>
+            <div className="text-center space-y-3 p-4">
+              <p className="text-sm font-medium text-[#525252]">
+                {previewError || 'Preview unavailable'}
+              </p>
+              <button
+                type="button"
+                onClick={loadPreview}
+                className="nb-btn bg-white px-3.5 py-1.5 text-xs"
+              >
+                Retry Preview
+              </button>
+            </div>
           ) : contribution.file_type === 'application/pdf' ? (
             <iframe
               src={previewUrl}
@@ -180,6 +247,10 @@ export function ContributionDetailClient({
             <img
               src={previewUrl}
               alt="Submission Preview"
+              onError={() => {
+                setPreviewUrl(null);
+                setPreviewError('Failed to load image preview. The signed URL may have expired.');
+              }}
               className="max-w-full max-h-[550px] object-contain"
             />
           )}

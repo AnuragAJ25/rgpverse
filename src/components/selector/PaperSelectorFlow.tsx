@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Link from 'next/link';
 import {
   ArrowLeft,
   ChevronRight,
@@ -11,7 +10,7 @@ import {
   FileText,
   BookOpen,
   Eye,
-  Upload,
+  Mail,
   AlertTriangle,
   Clock,
   Check,
@@ -26,7 +25,12 @@ import type {
   Subject,
 } from '@/types/database';
 import { formatBytes } from '@/lib/utils';
+import {
+  resolveFirstYearSubjects,
+  type ResolvedFirstYearSubject,
+} from '@/lib/first-year';
 import { ViewOnlyPaperModal } from '@/components/question-papers/ViewOnlyPaperModal';
+import { ContributeEmailModal } from '@/components/contributions/ContributeEmailModal';
 
 type StepNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -70,16 +74,48 @@ export function PaperSelectorFlow({
   const [selectedSubjectId, setSelectedSubjectId] = useState<string | null>(
     null
   );
+  const [firstYearGroupFilter, setFirstYearGroupFilter] = useState<
+    'all' | 'group_a' | 'group_b'
+  >('all');
   const [previewPaper, setPreviewPaper] = useState<QuestionPaper | null>(null);
+  const [showContributeModal, setShowContributeModal] = useState(false);
 
   const selectedYear = years.find((y) => y.id === selectedYearId) ?? null;
+  const isFirstYear = selectedYear?.year_number === 1;
   const selectedBranch = branches.find((b) => b.id === selectedBranchId) ?? null;
   const selectedSemester =
     semesters.find((s) => s.id === selectedSemesterId) ?? null;
   const selectedExamType =
     examTypes.find((e) => e.id === selectedExamTypeId) ?? null;
+
+  // First Year resolved Group A / Group B subjects
+  const firstYearSemesterIds = useMemo(() => {
+    const y1 = years.find((y) => y.year_number === 1);
+    if (!y1) return new Set<string>();
+    return new Set(
+      semesters
+        .filter((s) => s.academic_year_id === y1.id)
+        .map((s) => s.id)
+    );
+  }, [years, semesters]);
+
+  const firstYearSubjects = useMemo(
+    () => resolveFirstYearSubjects(subjects, firstYearSemesterIds),
+    [subjects, firstYearSemesterIds]
+  );
+
+  const selectedFirstYearEntry: ResolvedFirstYearSubject | null = useMemo(() => {
+    if (!isFirstYear || !selectedSubjectId) return null;
+    return (
+      firstYearSubjects.find((item) => item.subject.id === selectedSubjectId) ??
+      null
+    );
+  }, [isFirstYear, selectedSubjectId, firstYearSubjects]);
+
   const selectedSubject =
-    subjects.find((s) => s.id === selectedSubjectId) ?? null;
+    selectedFirstYearEntry?.subject ??
+    subjects.find((s) => s.id === selectedSubjectId) ??
+    null;
 
   // Semesters belonging to the selected academic year
   const availableSemesters = useMemo(() => {
@@ -110,12 +146,16 @@ export function PaperSelectorFlow({
   // Approved & published papers for selected subject & examination type
   const availablePapers = useMemo(() => {
     if (!selectedSubjectId || !selectedExamTypeId) return [];
+    const targetSubjectIds = selectedFirstYearEntry
+      ? new Set(selectedFirstYearEntry.allSubjectIds)
+      : new Set([selectedSubjectId]);
+
     return papers.filter(
       (p) =>
-        p.subject_id === selectedSubjectId &&
+        targetSubjectIds.has(p.subject_id) &&
         p.examination_type_id === selectedExamTypeId
     );
-  }, [papers, selectedSubjectId, selectedExamTypeId]);
+  }, [papers, selectedSubjectId, selectedExamTypeId, selectedFirstYearEntry]);
 
   // Real paper count helper for Step 5 subject cards
   const getPaperCountForSubject = (subjectId: string) => {
@@ -127,13 +167,37 @@ export function PaperSelectorFlow({
     ).length;
   };
 
+  const getFirstYearTotalPaperCount = (entry: ResolvedFirstYearSubject) => {
+    const idSet = new Set(entry.allSubjectIds);
+    return papers.filter((p) => idSet.has(p.subject_id)).length;
+  };
+
+  const getFirstYearExamPaperCount = (
+    entry: ResolvedFirstYearSubject,
+    examTypeId: string
+  ) => {
+    const idSet = new Set(entry.allSubjectIds);
+    return papers.filter(
+      (p) => idSet.has(p.subject_id) && p.examination_type_id === examTypeId
+    ).length;
+  };
+
   const handleSelectYear = (yearId: string) => {
+    const targetYear = years.find((y) => y.id === yearId);
     if (yearId !== selectedYearId) {
       setSelectedYearId(yearId);
+      setSelectedBranchId(null);
       setSelectedSemesterId(null);
+      setSelectedExamTypeId(null);
       setSelectedSubjectId(null);
+      setFirstYearGroupFilter('all');
     }
-    setStep(2);
+    if (targetYear?.year_number === 1) {
+      // First Year skips Branch & Semester and goes directly to Group A / Group B Subjects
+      setStep(5);
+    } else {
+      setStep(2);
+    }
   };
 
   const handleSelectBranch = (branchId: string) => {
@@ -153,6 +217,11 @@ export function PaperSelectorFlow({
   };
 
   const handleSelectExamType = (examTypeId: string) => {
+    if (isFirstYear) {
+      setSelectedExamTypeId(examTypeId);
+      setStep(6);
+      return;
+    }
     if (examTypeId !== selectedExamTypeId) {
       setSelectedExamTypeId(examTypeId);
       setSelectedSubjectId(null);
@@ -162,10 +231,25 @@ export function PaperSelectorFlow({
 
   const handleSelectSubject = (subjectId: string) => {
     setSelectedSubjectId(subjectId);
-    setStep(6);
+    if (isFirstYear) {
+      // First Year flow: Subject -> Mid Sem 1 / Mid Sem 2
+      setStep(4);
+    } else {
+      setStep(6);
+    }
   };
 
   const handleBack = () => {
+    if (isFirstYear) {
+      if (step === 6) {
+        setStep(4);
+      } else if (step === 4) {
+        setStep(5);
+      } else if (step === 5) {
+        setStep(1);
+      }
+      return;
+    }
     if (step > 1) {
       setStep((step - 1) as StepNumber);
     }
@@ -177,16 +261,9 @@ export function PaperSelectorFlow({
     setSelectedSemesterId(null);
     setSelectedExamTypeId(null);
     setSelectedSubjectId(null);
+    setFirstYearGroupFilter('all');
     setStep(1);
   };
-
-  const contributeHref = useMemo(() => {
-    const params = new URLSearchParams();
-    if (selectedSubject?.id) params.set('subject', selectedSubject.id);
-    if (selectedExamType?.slug) params.set('exam', selectedExamType.slug);
-    const qs = params.toString();
-    return qs ? `/contribute?${qs}` : '/contribute';
-  }, [selectedSubject, selectedExamType]);
 
   return (
     <div className="space-y-6">
@@ -211,71 +288,124 @@ export function PaperSelectorFlow({
                 : 'Year'}
             </button>
 
-            {selectedBranch && (
-              <>
-                <ChevronRight className="w-4 h-4 text-[#525252] shrink-0" />
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className={`px-2.5 py-1 border-2 border-[#171717] rounded font-heading font-bold transition-colors cursor-pointer ${
-                    step === 2
-                      ? 'bg-[#FFD43B]'
-                      : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
-                  }`}
-                >
-                  {selectedBranch.code}
-                </button>
-              </>
-            )}
-
-            {selectedSemester && (
-              <>
-                <ChevronRight className="w-4 h-4 text-[#525252] shrink-0" />
-                <button
-                  type="button"
-                  onClick={() => setStep(3)}
-                  className={`px-2.5 py-1 border-2 border-[#171717] rounded font-heading font-bold transition-colors cursor-pointer ${
-                    step === 3
-                      ? 'bg-[#FFD43B]'
-                      : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
-                  }`}
-                >
-                  {selectedSemester.name}
-                </button>
-              </>
-            )}
-
-            {selectedExamType && (
-              <>
-                <ChevronRight className="w-4 h-4 text-[#525252] shrink-0" />
-                <button
-                  type="button"
-                  onClick={() => setStep(4)}
-                  className={`px-2.5 py-1 border-2 border-[#171717] rounded font-heading font-bold transition-colors cursor-pointer ${
-                    step === 4
-                      ? 'bg-[#FFD43B]'
-                      : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
-                  }`}
-                >
-                  {selectedExamType.name}
-                </button>
-              </>
-            )}
-
-            {selectedSubject && (
+            {isFirstYear ? (
               <>
                 <ChevronRight className="w-4 h-4 text-[#525252] shrink-0" />
                 <button
                   type="button"
                   onClick={() => setStep(5)}
                   className={`px-2.5 py-1 border-2 border-[#171717] rounded font-heading font-bold transition-colors cursor-pointer ${
-                    step === 5 || step === 6
+                    step === 5
                       ? 'bg-[#FFD43B]'
                       : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
                   }`}
                 >
-                  {selectedSubject.subject_code}
+                  Group A / Group B
                 </button>
+
+                {selectedSubject && (
+                  <>
+                    <ChevronRight className="w-4 h-4 text-[#525252] shrink-0" />
+                    <button
+                      type="button"
+                      onClick={() => setStep(4)}
+                      className={`px-2.5 py-1 border-2 border-[#171717] rounded font-heading font-bold transition-colors cursor-pointer ${
+                        step === 4
+                          ? 'bg-[#FFD43B]'
+                          : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
+                      }`}
+                    >
+                      {selectedSubject.subject_code}
+                    </button>
+                  </>
+                )}
+
+                {selectedExamType && (
+                  <>
+                    <ChevronRight className="w-4 h-4 text-[#525252] shrink-0" />
+                    <button
+                      type="button"
+                      onClick={() => setStep(6)}
+                      className={`px-2.5 py-1 border-2 border-[#171717] rounded font-heading font-bold transition-colors cursor-pointer ${
+                        step === 6
+                          ? 'bg-[#FFD43B]'
+                          : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
+                      }`}
+                    >
+                      {selectedExamType.name}
+                    </button>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                {selectedBranch && (
+                  <>
+                    <ChevronRight className="w-4 h-4 text-[#525252] shrink-0" />
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className={`px-2.5 py-1 border-2 border-[#171717] rounded font-heading font-bold transition-colors cursor-pointer ${
+                        step === 2
+                          ? 'bg-[#FFD43B]'
+                          : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
+                      }`}
+                    >
+                      {selectedBranch.code}
+                    </button>
+                  </>
+                )}
+
+                {selectedSemester && (
+                  <>
+                    <ChevronRight className="w-4 h-4 text-[#525252] shrink-0" />
+                    <button
+                      type="button"
+                      onClick={() => setStep(3)}
+                      className={`px-2.5 py-1 border-2 border-[#171717] rounded font-heading font-bold transition-colors cursor-pointer ${
+                        step === 3
+                          ? 'bg-[#FFD43B]'
+                          : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
+                      }`}
+                    >
+                      {selectedSemester.name}
+                    </button>
+                  </>
+                )}
+
+                {selectedExamType && (
+                  <>
+                    <ChevronRight className="w-4 h-4 text-[#525252] shrink-0" />
+                    <button
+                      type="button"
+                      onClick={() => setStep(4)}
+                      className={`px-2.5 py-1 border-2 border-[#171717] rounded font-heading font-bold transition-colors cursor-pointer ${
+                        step === 4
+                          ? 'bg-[#FFD43B]'
+                          : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
+                      }`}
+                    >
+                      {selectedExamType.name}
+                    </button>
+                  </>
+                )}
+
+                {selectedSubject && (
+                  <>
+                    <ChevronRight className="w-4 h-4 text-[#525252] shrink-0" />
+                    <button
+                      type="button"
+                      onClick={() => setStep(5)}
+                      className={`px-2.5 py-1 border-2 border-[#171717] rounded font-heading font-bold transition-colors cursor-pointer ${
+                        step === 5 || step === 6
+                          ? 'bg-[#FFD43B]'
+                          : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
+                      }`}
+                    >
+                      {selectedSubject.subject_code}
+                    </button>
+                  </>
+                )}
               </>
             )}
           </nav>
@@ -303,17 +433,28 @@ export function PaperSelectorFlow({
       )}
 
       {/* Main Step Card */}
-      <section className="nb-card bg-white p-5 sm:p-8 space-y-6">
+      <section className="nb-card bg-white p-5 sm:p-8 space-y-6 nb-animate-fade-up">
         {/* Step 1: Select Academic Year */}
         {step === 1 && (
-          <div className="space-y-6">
+          <div key="step-1" className="space-y-6 nb-animate-step">
             <div className="space-y-1.5">
-              <span className="nb-badge bg-[#FFD43B]">STEP 01</span>
-              <h1 className="font-heading font-bold text-2xl sm:text-3xl flex items-center gap-2.5">
+              <span
+                className="nb-badge bg-[#FFD43B] nb-stagger-card"
+                style={{ animationDelay: '40ms' }}
+              >
+                STEP 01
+              </span>
+              <h1
+                className="font-heading font-bold text-2xl sm:text-3xl flex items-center gap-2.5 nb-stagger-card"
+                style={{ animationDelay: '90ms' }}
+              >
                 <GraduationCap className="w-7 h-7" strokeWidth={2.5} />
                 <span>Select Academic Year</span>
               </h1>
-              <p className="text-sm text-[#525252]">
+              <p
+                className="text-sm text-[#525252] nb-stagger-card"
+                style={{ animationDelay: '130ms' }}
+              >
                 Choose your year to browse verified RGPV Mid-Sem question
                 papers.
               </p>
@@ -353,7 +494,7 @@ export function PaperSelectorFlow({
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {years.map((year) => {
+                {years.map((year, idx) => {
                   const isSelected = selectedYearId === year.id;
                   const label = YEAR_LABELS[year.year_number] ?? year.name;
                   return (
@@ -361,16 +502,24 @@ export function PaperSelectorFlow({
                       key={year.id}
                       type="button"
                       onClick={() => handleSelectYear(year.id)}
-                      className={`nb-card nb-card-interactive p-5 text-left flex flex-col justify-between gap-4 cursor-pointer ${
-                        isSelected ? 'bg-[#FFD43B]' : 'bg-[#FFD43B]/25 hover:bg-[#FFD43B]/60'
+                      style={{ animationDelay: `${160 + idx * 65}ms` }}
+                      className={`group nb-card nb-card-interactive nb-stagger-card p-5 text-left flex flex-col justify-between gap-4 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#171717] focus-visible:ring-offset-2 ${
+                        isSelected
+                          ? 'bg-[#FFD43B] ring-2 ring-[#171717]'
+                          : 'bg-[#FFD43B]/25 hover:bg-[#FFD43B]/75'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-heading font-bold text-xs uppercase tracking-wider px-2 py-0.5 bg-white border-2 border-[#171717] rounded">
+                        <span className="font-heading font-bold text-xs uppercase tracking-wider px-2 py-0.5 bg-white border-2 border-[#171717] rounded transition-transform duration-200 group-hover:-rotate-1">
                           Year {year.year_number}
                         </span>
-                        {isSelected && (
+                        {isSelected ? (
                           <Check className="w-4 h-4" strokeWidth={3} />
+                        ) : (
+                          <ChevronRight
+                            className="w-4 h-4 text-[#171717]/70 transition-transform duration-200 ease-out group-hover:translate-x-1 group-hover:text-[#171717]"
+                            strokeWidth={2.5}
+                          />
                         )}
                       </div>
                       <div>
@@ -390,7 +539,7 @@ export function PaperSelectorFlow({
 
         {/* Step 2: Select Branch */}
         {step === 2 && selectedYear && (
-          <div className="space-y-6">
+          <div key="step-2" className="space-y-6 nb-animate-step">
             <div className="space-y-1.5">
               <span className="nb-badge bg-[#B8E0F5]">STEP 02</span>
               <h2 className="font-heading font-bold text-2xl sm:text-3xl flex items-center gap-2.5">
@@ -510,70 +659,229 @@ export function PaperSelectorFlow({
           </div>
         )}
 
-        {/* Step 4: Select Examination */}
-        {step === 4 && selectedBranch && selectedSemester && (
-          <div className="space-y-6">
-            <div className="space-y-1.5">
-              <span className="nb-badge bg-[#B8E0F5]">STEP 04</span>
-              <h2 className="font-heading font-bold text-2xl sm:text-3xl flex items-center gap-2.5">
-                <FileText className="w-7 h-7" strokeWidth={2.5} />
-                <span>Select Examination</span>
-              </h2>
-              <p className="text-sm text-[#525252]">
-                {selectedBranch.code} • {selectedSemester.name}
-              </p>
+        {/* Step 4: Select Examination (First Year: after Subject | Years 2-4: after Semester) */}
+        {step === 4 &&
+          ((isFirstYear && selectedSubject) ||
+            (!isFirstYear && selectedBranch && selectedSemester)) && (
+            <div key="step-4" className="space-y-6 nb-animate-step">
+              <div className="space-y-1.5">
+                <span className="nb-badge bg-[#B8E0F5]">
+                  {isFirstYear ? 'STEP 03' : 'STEP 04'}
+                </span>
+                <h2 className="font-heading font-bold text-2xl sm:text-3xl flex items-center gap-2.5">
+                  <FileText className="w-7 h-7" strokeWidth={2.5} />
+                  <span>Select Examination</span>
+                </h2>
+                <p className="text-sm text-[#525252]">
+                  {isFirstYear && selectedSubject
+                    ? `First Year • ${selectedSubject.subject_code} — ${selectedSubject.name}`
+                    : `${selectedBranch?.code} • ${selectedSemester?.name}`}
+                </p>
+              </div>
+
+              {examTypes.length === 0 ? (
+                <div className="border-2 border-[#171717] rounded-md p-8 text-center bg-[#F7F6F2]">
+                  <p className="font-heading font-bold text-base">
+                    No examination types configured.
+                  </p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {examTypes.map((exam, idx) => {
+                    const isSelected = selectedExamTypeId === exam.id;
+                    const cardColor =
+                      idx === 0
+                        ? isSelected
+                          ? 'bg-[#FFD43B]'
+                          : 'bg-[#FFD43B]/55 hover:bg-[#FFD43B]'
+                        : isSelected
+                          ? 'bg-[#B8E0F5]'
+                          : 'bg-[#B8E0F5]/55 hover:bg-[#B8E0F5]';
+                    const examCount =
+                      isFirstYear && selectedFirstYearEntry
+                        ? getFirstYearExamPaperCount(
+                            selectedFirstYearEntry,
+                            exam.id
+                          )
+                        : null;
+                    return (
+                      <button
+                        key={exam.id}
+                        type="button"
+                        onClick={() => handleSelectExamType(exam.id)}
+                        className={`nb-card nb-card-interactive p-7 text-left flex items-center justify-between gap-4 cursor-pointer ${cardColor}`}
+                      >
+                        <div className="space-y-1.5">
+                          <span className="inline-block font-heading font-bold text-xs uppercase px-2 py-0.5 bg-white border-2 border-[#171717] rounded">
+                            {exam.code === 'mid_sem_1'
+                              ? 'First Internal'
+                              : 'Second Internal'}
+                          </span>
+                          <p className="font-heading font-bold text-2xl sm:text-3xl">
+                            {exam.name}
+                          </p>
+                          {examCount !== null && (
+                            <p className="text-xs font-heading font-bold text-[#171717]/80">
+                              {examCount}{' '}
+                              {examCount === 1 ? 'Paper' : 'Papers'} Available
+                            </p>
+                          )}
+                        </div>
+                        {isSelected ? (
+                          <Check className="w-6 h-6 shrink-0" strokeWidth={3} />
+                        ) : (
+                          <ChevronRight className="w-6 h-6 shrink-0" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+        {/* Step 5 (First Year): Group A / Group B Subjects */}
+        {step === 5 && isFirstYear && (
+          <div key="step-5-fy" className="space-y-6 nb-animate-step">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-1.5">
+                <span className="nb-badge bg-[#FFD43B]">STEP 02</span>
+                <h2 className="font-heading font-bold text-2xl sm:text-3xl flex items-center gap-2.5">
+                  <BookOpen className="w-7 h-7" strokeWidth={2.5} />
+                  <span>Select First Year Subject</span>
+                </h2>
+                <p className="text-sm text-[#525252]">
+                  First Year subjects are organized into Group A and Group B
+                  common schemes.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {(
+                  [
+                    ['all', 'All (10)'],
+                    ['group_a', 'Group A (5)'],
+                    ['group_b', 'Group B (5)'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setFirstYearGroupFilter(key)}
+                    className={`nb-btn px-3 py-1.5 text-xs ${
+                      firstYearGroupFilter === key
+                        ? 'bg-[#FFD43B]'
+                        : 'bg-white'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {examTypes.length === 0 ? (
+            {firstYearSubjects.length === 0 ? (
               <div className="border-2 border-[#171717] rounded-md p-8 text-center bg-[#F7F6F2]">
                 <p className="font-heading font-bold text-base">
-                  No examination types configured.
+                  No First Year subjects configured yet.
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {examTypes.map((exam, idx) => {
-                  const isSelected = selectedExamTypeId === exam.id;
-                  const cardColor =
-                    idx === 0
-                      ? isSelected
-                        ? 'bg-[#FFD43B]'
-                        : 'bg-[#FFD43B]/55 hover:bg-[#FFD43B]'
-                      : isSelected
-                        ? 'bg-[#B8E0F5]'
-                        : 'bg-[#B8E0F5]/55 hover:bg-[#B8E0F5]';
-                  return (
-                    <button
-                      key={exam.id}
-                      type="button"
-                      onClick={() => handleSelectExamType(exam.id)}
-                      className={`nb-card nb-card-interactive p-7 text-left flex items-center justify-between gap-4 cursor-pointer ${cardColor}`}
-                    >
-                      <div className="space-y-1.5">
-                        <span className="inline-block font-heading font-bold text-xs uppercase px-2 py-0.5 bg-white border-2 border-[#171717] rounded">
-                          {exam.code === 'mid_sem_1'
-                            ? 'First Internal'
-                            : 'Second Internal'}
-                        </span>
-                        <p className="font-heading font-bold text-2xl sm:text-3xl">
-                          {exam.name}
-                        </p>
+              <div className="space-y-8">
+                {(['group_a', 'group_b'] as const)
+                  .filter(
+                    (grp) =>
+                      firstYearGroupFilter === 'all' ||
+                      firstYearGroupFilter === grp
+                  )
+                  .map((grp) => {
+                    const groupItems = firstYearSubjects.filter(
+                      (item) => item.slot.group === grp
+                    );
+                    const isGroupA = grp === 'group_a';
+                    return (
+                      <div key={grp} className="space-y-3.5">
+                        <div className="flex items-center justify-between border-b-2 border-[#171717] pb-2">
+                          <div className="flex items-center gap-2.5">
+                            <span
+                              className={`nb-badge ${
+                                isGroupA ? 'bg-[#FFD43B]' : 'bg-[#B8E0F5]'
+                              }`}
+                            >
+                              {isGroupA ? 'Group A' : 'Group B'}
+                            </span>
+                            <h3 className="font-heading font-bold text-lg">
+                              {isGroupA
+                                ? 'Group A Subjects'
+                                : 'Group B Subjects'}
+                            </h3>
+                          </div>
+                          <span className="text-xs font-heading font-bold text-[#525252]">
+                            {groupItems.length} Subjects
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {groupItems.map((entry, idx) => {
+                            const { subject, slot } = entry;
+                            const count = getFirstYearTotalPaperCount(entry);
+                            const isSelected = selectedSubjectId === subject.id;
+                            return (
+                              <button
+                                key={subject.id}
+                                type="button"
+                                onClick={() => handleSelectSubject(subject.id)}
+                                style={{ animationDelay: `${idx * 45}ms` }}
+                                className={`group nb-card nb-card-interactive nb-stagger-card p-5 text-left flex flex-col justify-between gap-4 cursor-pointer ${
+                                  isSelected
+                                    ? isGroupA
+                                      ? 'bg-[#FFD43B]'
+                                      : 'bg-[#B8E0F5]'
+                                    : 'bg-[#F7F6F2] hover:bg-white'
+                                }`}
+                              >
+                                <div className="space-y-2.5">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
+                                    <span
+                                      className={`nb-badge ${
+                                        isGroupA
+                                          ? 'bg-[#FFD43B]'
+                                          : 'bg-[#B8E0F5]'
+                                      }`}
+                                    >
+                                      {slot.code}
+                                    </span>
+                                    <span className="nb-badge bg-white">
+                                      {slot.categoryCode}
+                                    </span>
+                                  </div>
+                                  <h4 className="font-heading font-bold text-base leading-snug">
+                                    {slot.name}
+                                  </h4>
+                                </div>
+
+                                <div className="pt-3 border-t-2 border-[#171717] flex items-center justify-between text-xs font-heading font-bold">
+                                  <span>
+                                    {count}{' '}
+                                    {count === 1 ? 'Paper' : 'Papers'} Available
+                                  </span>
+                                  <ChevronRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1" />
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-                      {isSelected ? (
-                        <Check className="w-6 h-6 shrink-0" strokeWidth={3} />
-                      ) : (
-                        <ChevronRight className="w-6 h-6 shrink-0" />
-                      )}
-                    </button>
-                  );
-                })}
+                    );
+                  })}
               </div>
             )}
           </div>
         )}
 
-        {/* Step 5: Select Subject */}
+        {/* Step 5 (Years 2–4): Select Subject */}
         {step === 5 &&
+          !isFirstYear &&
           selectedBranch &&
           selectedSemester &&
           selectedExamType && (
@@ -651,20 +959,23 @@ export function PaperSelectorFlow({
 
         {/* Step 6: Available Question Papers */}
         {step === 6 &&
-          selectedBranch &&
-          selectedSemester &&
           selectedExamType &&
-          selectedSubject && (
-            <div className="space-y-6">
+          selectedSubject &&
+          (isFirstYear || (selectedBranch && selectedSemester)) && (
+            <div key="step-6" className="space-y-6 nb-animate-step">
               <div className="space-y-1.5">
-                <span className="nb-badge bg-[#B8E0F5]">STEP 06</span>
+                <span className="nb-badge bg-[#B8E0F5]">
+                  {isFirstYear ? 'STEP 04' : 'STEP 06'}
+                </span>
                 <h2 className="font-heading font-bold text-2xl sm:text-3xl">
                   Available Question Papers
                 </h2>
                 <p className="text-sm text-[#525252]">
                   {selectedSubject.subject_code} — {selectedSubject.name} •{' '}
-                  {selectedBranch.code} • {selectedSemester.name} •{' '}
-                  {selectedExamType.name}
+                  {isFirstYear
+                    ? 'First Year'
+                    : `${selectedBranch?.code} • ${selectedSemester?.name}`}{' '}
+                  • {selectedExamType.name}
                 </p>
               </div>
 
@@ -681,12 +992,13 @@ export function PaperSelectorFlow({
                       ) yet.
                     </p>
                   </div>
-                  <Link
-                    href={contributeHref}
+                  <button
+                    type="button"
+                    onClick={() => setShowContributeModal(true)}
                     className="nb-btn bg-[#FFD43B] px-5 py-2.5 text-sm"
                   >
-                    <Upload className="w-4 h-4" /> Contribute This Paper
-                  </Link>
+                    <Mail className="w-4 h-4" /> Contribute This Paper
+                  </button>
                 </div>
               ) : (
                 <div className="divide-y-2 divide-[#171717] border-2 border-[#171717] rounded-md overflow-hidden bg-white">
@@ -735,18 +1047,35 @@ export function PaperSelectorFlow({
       </section>
 
       {/* Minimal Contribute a Paper Button */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 pt-1 nb-animate-fade-up"
+        style={{ animationDelay: '220ms' }}
+      >
         <p className="text-xs text-[#525252]">
           Only approved and published question papers are displayed.
         </p>
-        <Link
-          href={contributeHref}
-          className="nb-btn bg-[#B8E0F5] px-4 py-2 text-xs sm:text-sm"
+        <button
+          type="button"
+          onClick={() => setShowContributeModal(true)}
+          className="group nb-btn bg-[#B8E0F5] hover:bg-[#FFD43B] px-4 py-2 text-xs sm:text-sm"
         >
-          <Upload className="w-4 h-4" />
+          <Mail className="w-4 h-4 transition-transform duration-200 ease-out group-hover:-translate-y-0.5" />
           <span>Contribute a Paper</span>
-        </Link>
+        </button>
       </div>
+
+      {/* Email Contribution Modal */}
+      {showContributeModal && (
+        <ContributeEmailModal
+          contextSubject={
+            selectedSubject
+              ? `${selectedSubject.subject_code} ${selectedSubject.name}`
+              : undefined
+          }
+          contextExam={selectedExamType?.name}
+          onClose={() => setShowContributeModal(false)}
+        />
+      )}
 
       {/* View-Only Preview Modal */}
       {previewPaper && (
