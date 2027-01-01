@@ -93,6 +93,13 @@ export function PaperSelectorFlow({
     semesters.find((s) => s.id === selectedSemesterId) ?? null;
   const selectedExamType =
     examTypes.find((e) => e.id === selectedExamTypeId) ?? null;
+  const isFourthYear =
+    selectedYear?.year_number === 4 ||
+    selectedSemester?.semester_number === 7 ||
+    selectedSemester?.semester_number === 8;
+  const displayedExamLabel = isFourthYear
+    ? 'Mid Sem'
+    : (selectedExamType?.name ?? '');
 
   // First Year resolved Group A / Group B subjects
   const firstYearSemesterIds = useMemo(() => {
@@ -135,6 +142,7 @@ export function PaperSelectorFlow({
     const filtered = subjects.filter((sub) => {
       if (sub.branch_id !== selectedBranchId) return false;
       if (sub.semester_id !== selectedSemesterId) return false;
+      if (isFourthYear) return sub.has_mid_sem_1 || sub.has_mid_sem_2;
       if (selectedExamType?.code === 'mid_sem_1' && !sub.has_mid_sem_1)
         return false;
       if (selectedExamType?.code === 'mid_sem_2' && !sub.has_mid_sem_2)
@@ -142,7 +150,7 @@ export function PaperSelectorFlow({
       return true;
     });
     return sortSubjectsByCode(filtered);
-  }, [subjects, selectedBranchId, selectedSemesterId, selectedExamType]);
+  }, [subjects, selectedBranchId, selectedSemesterId, selectedExamType, isFourthYear]);
 
   // Detect whether multiple schemes exist in this branch + semester
   const hasMultipleSchemes = useMemo(() => {
@@ -157,16 +165,23 @@ export function PaperSelectorFlow({
       ? new Set(selectedFirstYearEntry.allSubjectIds)
       : new Set([selectedSubjectId]);
 
+    if (isFourthYear) {
+      return papers.filter((p) => targetSubjectIds.has(p.subject_id));
+    }
+
     return papers.filter(
       (p) =>
         targetSubjectIds.has(p.subject_id) &&
         p.examination_type_id === selectedExamTypeId
     );
-  }, [papers, selectedSubjectId, selectedExamTypeId, selectedFirstYearEntry]);
+  }, [papers, selectedSubjectId, selectedExamTypeId, selectedFirstYearEntry, isFourthYear]);
 
   // Real paper count helper for Step 5 subject cards
   const getPaperCountForSubject = (subjectId: string) => {
     if (!selectedExamTypeId) return 0;
+    if (isFourthYear) {
+      return papers.filter((p) => p.subject_id === subjectId).length;
+    }
     return papers.filter(
       (p) =>
         p.subject_id === subjectId &&
@@ -378,7 +393,7 @@ export function PaperSelectorFlow({
                           : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
                       }`}
                     >
-                      {selectedExamType.name}
+                      {displayedExamLabel}
                     </button>
                   </>
                 )}
@@ -431,7 +446,7 @@ export function PaperSelectorFlow({
                           : 'bg-[#F7F6F2] hover:bg-[#B8E0F5]'
                       }`}
                     >
-                      {selectedExamType.name}
+                      {displayedExamLabel}
                     </button>
                   </>
                 )}
@@ -732,55 +747,63 @@ export function PaperSelectorFlow({
                   </p>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {examTypes.map((exam, idx) => {
-                    const isSelected = selectedExamTypeId === exam.id;
-                    const cardColor =
-                      idx === 0
-                        ? isSelected
-                          ? 'bg-[#FFD43B]'
-                          : 'bg-[#FFD43B]/55 hover:bg-[#FFD43B]'
-                        : isSelected
-                          ? 'bg-[#B8E0F5]'
-                          : 'bg-[#B8E0F5]/55 hover:bg-[#B8E0F5]';
-                    const examCount =
-                      isFirstYear && selectedFirstYearEntry
-                        ? getFirstYearExamPaperCount(
-                            selectedFirstYearEntry,
-                            exam.id
-                          )
-                        : null;
-                    return (
-                      <button
-                        key={exam.id}
-                        type="button"
-                        onClick={() => handleSelectExamType(exam.id)}
-                        className={`nb-card nb-card-interactive p-7 text-left flex items-center justify-between gap-4 cursor-pointer ${cardColor}`}
-                      >
-                        <div className="space-y-1.5">
-                          <span className="inline-block font-heading font-bold text-xs uppercase px-2 py-0.5 bg-white border-2 border-[#171717] rounded">
-                            {exam.code === 'mid_sem_1'
-                              ? 'First Internal'
-                              : 'Second Internal'}
-                          </span>
-                          <p className="font-heading font-bold text-2xl sm:text-3xl">
-                            {exam.name}
-                          </p>
-                          {examCount !== null && (
-                            <p className="text-xs font-heading font-bold text-[#171717]/80">
-                              {examCount}{' '}
-                              {examCount === 1 ? 'Paper' : 'Papers'} Available
+                <div
+                  className={`grid grid-cols-1 ${
+                    isFourthYear ? '' : 'sm:grid-cols-2'
+                  } gap-4`}
+                >
+                  {(isFourthYear ? examTypes.slice(0, 1) : examTypes).map(
+                    (exam, idx) => {
+                      const isSelected = selectedExamTypeId === exam.id;
+                      const cardColor =
+                        idx === 0
+                          ? isSelected
+                            ? 'bg-[#FFD43B]'
+                            : 'bg-[#FFD43B]/55 hover:bg-[#FFD43B]'
+                          : isSelected
+                            ? 'bg-[#B8E0F5]'
+                            : 'bg-[#B8E0F5]/55 hover:bg-[#B8E0F5]';
+                      const examCount =
+                        isFirstYear && selectedFirstYearEntry
+                          ? getFirstYearExamPaperCount(
+                              selectedFirstYearEntry,
+                              exam.id
+                            )
+                          : null;
+                      return (
+                        <button
+                          key={exam.id}
+                          type="button"
+                          onClick={() => handleSelectExamType(exam.id)}
+                          className={`nb-card nb-card-interactive p-7 text-left flex items-center justify-between gap-4 cursor-pointer ${cardColor}`}
+                        >
+                          <div className="space-y-1.5">
+                            <span className="inline-block font-heading font-bold text-xs uppercase px-2 py-0.5 bg-white border-2 border-[#171717] rounded">
+                              {isFourthYear
+                                ? 'Mid-Sem Examination'
+                                : exam.code === 'mid_sem_1'
+                                  ? 'First Internal'
+                                  : 'Second Internal'}
+                            </span>
+                            <p className="font-heading font-bold text-2xl sm:text-3xl">
+                              {isFourthYear ? 'Mid Sem' : exam.name}
                             </p>
+                            {examCount !== null && (
+                              <p className="text-xs font-heading font-bold text-[#171717]/80">
+                                {examCount}{' '}
+                                {examCount === 1 ? 'Paper' : 'Papers'} Available
+                              </p>
+                            )}
+                          </div>
+                          {isSelected ? (
+                            <Check className="w-6 h-6 shrink-0" strokeWidth={3} />
+                          ) : (
+                            <ChevronRight className="w-6 h-6 shrink-0" />
                           )}
-                        </div>
-                        {isSelected ? (
-                          <Check className="w-6 h-6 shrink-0" strokeWidth={3} />
-                        ) : (
-                          <ChevronRight className="w-6 h-6 shrink-0" />
-                        )}
-                      </button>
-                    );
-                  })}
+                        </button>
+                      );
+                    }
+                  )}
                 </div>
               )}
             </div>
@@ -1021,7 +1044,7 @@ export function PaperSelectorFlow({
                   {isFirstYear
                     ? 'First Year'
                     : `${selectedBranch?.code} • ${selectedSemester?.name}`}{' '}
-                  • {selectedExamType.name}
+                  • {displayedExamLabel}
                 </p>
               </div>
 
@@ -1033,7 +1056,7 @@ export function PaperSelectorFlow({
                       No Question Papers Uploaded Yet
                     </h3>
                     <p className="text-sm text-[#525252] max-w-md mx-auto">
-                      No approved {selectedExamType.name} papers are available
+                      No approved {displayedExamLabel} papers are available
                       for {selectedSubject.name} ({selectedSubject.subject_code}
                       ) yet.
                     </p>
@@ -1064,7 +1087,7 @@ export function PaperSelectorFlow({
                               {paper.title}
                             </h3>
                             <p className="text-xs text-[#525252] font-medium">
-                              {selectedSubject.name} • {selectedExamType.name} •{' '}
+                              {selectedSubject.name} • {displayedExamLabel} •{' '}
                               {paper.exam_session
                                 ? `${paper.exam_session} `
                                 : ''}
@@ -1089,7 +1112,7 @@ export function PaperSelectorFlow({
                                   selectedSemester?.name ||
                                   selectedSubject.semesters?.name,
                                 year: selectedYear?.name ?? paper.exam_year,
-                                midSem: selectedExamType.name,
+                                midSem: displayedExamLabel,
                               };
                               trackPaperOpen(paper, paperContext);
                               setPreviewPaper(paper);
@@ -1122,7 +1145,7 @@ export function PaperSelectorFlow({
             trackEvent('contribution_modal_open', {
               subject_code: selectedSubject?.subject_code,
               subject_name: selectedSubject?.name,
-              mid_sem: selectedExamType?.name,
+              mid_sem: displayedExamLabel || undefined,
             });
             setShowContributeModal(true);
           }}
@@ -1141,7 +1164,7 @@ export function PaperSelectorFlow({
               ? `${selectedSubject.subject_code} ${selectedSubject.name}`
               : undefined
           }
-          contextExam={selectedExamType?.name}
+          contextExam={displayedExamLabel || undefined}
           onClose={() => setShowContributeModal(false)}
         />
       )}
@@ -1152,7 +1175,7 @@ export function PaperSelectorFlow({
           paper={previewPaper}
           subtitle={
             selectedSubject && selectedExamType
-              ? `${selectedSubject.name} • ${selectedExamType.name}`
+              ? `${selectedSubject.name} • ${displayedExamLabel}`
               : undefined
           }
           analyticsContext={{
@@ -1165,7 +1188,7 @@ export function PaperSelectorFlow({
             semester:
               selectedSemester?.name || selectedSubject?.semesters?.name,
             year: selectedYear?.name ?? previewPaper.exam_year,
-            midSem: selectedExamType?.name,
+            midSem: displayedExamLabel || undefined,
           }}
           onClose={() => setPreviewPaper(null)}
         />

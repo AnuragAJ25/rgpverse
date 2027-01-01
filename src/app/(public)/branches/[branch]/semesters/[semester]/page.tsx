@@ -205,15 +205,24 @@ export default async function BranchSemesterPage({
 
                           <div className="pt-3 border-t-2 border-[#171717] flex items-center justify-between gap-2 text-xs font-heading font-bold">
                             <div className="flex items-center gap-2">
-                              {subject.has_mid_sem_1 && (
+                              {data.semester.semester_number === 7 ||
+                              data.semester.semester_number === 8 ? (
                                 <span className="px-2 py-0.5 bg-[#F7F6F2] border border-[#171717] rounded">
-                                  MS-1: {ms1Count}
+                                  Mid Sem: {ms1Count + ms2Count}
                                 </span>
-                              )}
-                              {subject.has_mid_sem_2 && (
-                                <span className="px-2 py-0.5 bg-[#F7F6F2] border border-[#171717] rounded">
-                                  MS-2: {ms2Count}
-                                </span>
+                              ) : (
+                                <>
+                                  {subject.has_mid_sem_1 && (
+                                    <span className="px-2 py-0.5 bg-[#F7F6F2] border border-[#171717] rounded">
+                                      MS-1: {ms1Count}
+                                    </span>
+                                  )}
+                                  {subject.has_mid_sem_2 && (
+                                    <span className="px-2 py-0.5 bg-[#F7F6F2] border border-[#171717] rounded">
+                                      MS-2: {ms2Count}
+                                    </span>
+                                  )}
+                                </>
                               )}
                             </div>
                             <span className="inline-flex items-center gap-1">

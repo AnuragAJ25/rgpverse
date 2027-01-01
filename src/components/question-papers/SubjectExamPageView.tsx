@@ -25,20 +25,32 @@ export async function SubjectExamPageView({
   const semester = subject.semesters;
   const year = semester?.academic_years;
 
-  const isEnabled =
-    examCode === 'mid_sem_1' ? subject.has_mid_sem_1 : subject.has_mid_sem_2;
+  const isFourthYear =
+    year?.year_number === 4 ||
+    semester?.semester_number === 7 ||
+    semester?.semester_number === 8;
+
+  const isEnabled = isFourthYear
+    ? subject.has_mid_sem_1 || subject.has_mid_sem_2
+    : examCode === 'mid_sem_1'
+      ? subject.has_mid_sem_1
+      : subject.has_mid_sem_2;
   if (!isEnabled) {
     notFound();
   }
 
-  const examLabel = examCode === 'mid_sem_1' ? 'Mid Sem 1' : 'Mid Sem 2';
+  const examLabel = isFourthYear
+    ? 'Mid Sem'
+    : examCode === 'mid_sem_1'
+      ? 'Mid Sem 1'
+      : 'Mid Sem 2';
   const examSlug = examCode === 'mid_sem_1' ? 'mid-sem-1' : 'mid-sem-2';
   const otherSlug = examCode === 'mid_sem_1' ? 'mid-sem-2' : 'mid-sem-1';
   const otherLabel = examCode === 'mid_sem_1' ? 'Mid Sem 2' : 'Mid Sem 1';
 
-  const filteredPapers = papers.filter(
-    (p) => p.examination_types?.code === examCode
-  );
+  const filteredPapers = isFourthYear
+    ? papers
+    : papers.filter((p) => p.examination_types?.code === examCode);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -86,12 +98,14 @@ export async function SubjectExamPageView({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href={`/subjects/${subject.slug}/${otherSlug}`}
-            className="nb-btn bg-white px-4 py-2.5 text-sm"
-          >
-            Switch to {otherLabel}
-          </Link>
+          {!isFourthYear && (
+            <Link
+              href={`/subjects/${subject.slug}/${otherSlug}`}
+              className="nb-btn bg-white px-4 py-2.5 text-sm"
+            >
+              Switch to {otherLabel}
+            </Link>
+          )}
           <Link
             href={`/contribute?subject=${encodeURIComponent(subject.id)}&exam=${examSlug}`}
             className="nb-btn bg-[#FFD43B] px-4 py-2.5 text-sm"

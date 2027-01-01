@@ -44,6 +44,10 @@ export default async function SubjectSelectionPage({
   const branch = subject.branches;
   const semester = subject.semesters;
   const year = semester?.academic_years;
+  const isFourthYear =
+    year?.year_number === 4 ||
+    semester?.semester_number === 7 ||
+    semester?.semester_number === 8;
 
   const ms1Papers = papers.filter(
     (p) => p.examination_types?.code === 'mid_sem_1'
@@ -153,7 +157,35 @@ export default async function SubjectSelectionPage({
         <h2 className="font-heading font-bold text-xl mb-4">
           Select Mid-Semester Examination
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {isFourthYear ? (
+          <div className="grid grid-cols-1 gap-6">
+            <Link
+              href={`/subjects/${subject.slug}/mid-sem-1`}
+              className="nb-card nb-card-interactive bg-[#FFD43B] p-6 flex flex-col justify-between gap-6"
+            >
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="nb-badge bg-white">
+                    Mid-Sem Examination
+                  </span>
+                  <FileText className="w-6 h-6" />
+                </div>
+                <h3 className="font-heading font-bold text-2xl">Mid Sem</h3>
+                <p className="text-sm text-[#171717]/80">
+                  Mid-semester examination question papers for{' '}
+                  {subject.subject_code}.
+                </p>
+              </div>
+              <div className="pt-4 border-t-2 border-[#171717] flex items-center justify-between font-heading font-bold text-sm">
+                <span>{papers.length} Available Papers</span>
+                <span className="inline-flex items-center gap-1">
+                  View Papers <ArrowRight className="w-4 h-4" />
+                </span>
+              </div>
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {subject.has_mid_sem_1 && (
             <Link
               href={`/subjects/${subject.slug}/mid-sem-1`}
@@ -203,7 +235,8 @@ export default async function SubjectSelectionPage({
               </div>
             </Link>
           )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Related Subjects */}

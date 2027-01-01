@@ -8,6 +8,7 @@ import {
   trackPaperView,
   type PaperAnalyticsContext,
 } from '@/lib/analytics/ga4';
+import { MobilePdfViewer } from '@/components/question-papers/MobilePdfViewer';
 
 interface ViewOnlyPaperModalProps {
   paper: QuestionPaper;
@@ -23,9 +24,25 @@ export function ViewOnlyPaperModal({
   onClose,
 }: ViewOnlyPaperModalProps) {
   const [zoom, setZoom] = useState(1);
+  const [useMobilePdfViewer, setUseMobilePdfViewer] = useState(false);
   const hasTrackedViewRef = useRef(false);
   const url = getPublicPaperUrl(paper.file_path);
   const isPdf = paper.file_type === 'application/pdf';
+  const showZoomControls = !isPdf || useMobilePdfViewer;
+
+  useEffect(() => {
+    const checkMobile = () => {
+      const isNarrowViewport = window.innerWidth < 768;
+      const isMobileUa =
+        /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+          navigator.userAgent
+        );
+      setUseMobilePdfViewer(isNarrowViewport || isMobileUa);
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const handleViewerLoaded = () => {
     if (hasTrackedViewRef.current) return;
@@ -77,7 +94,7 @@ export function ViewOnlyPaperModal({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {!isPdf && (
+            {showZoomControls && (
               <div className="hidden sm:flex items-center gap-1">
                 <button
                   type="button"
@@ -120,8 +137,8 @@ export function ViewOnlyPaperModal({
           </div>
         </div>
 
-        {/* Mobile Zoom Controls for Images */}
-        {!isPdf && (
+        {/* Mobile Zoom Controls */}
+        {showZoomControls && (
           <div className="sm:hidden px-3 py-2 bg-[#F7F6F2] border-b-2 border-[#171717] flex items-center justify-center gap-2">
             <button
               type="button"
@@ -160,12 +177,21 @@ export function ViewOnlyPaperModal({
               Preview unavailable for this paper.
             </p>
           ) : isPdf ? (
-            <iframe
-              src={`${url}#toolbar=0&navpanes=0&scrollbar=1`}
-              title={paper.title}
-              onLoad={handleViewerLoaded}
-              className="w-full h-[72vh] border-2 border-[#171717] rounded bg-white"
-            />
+            useMobilePdfViewer ? (
+              <MobilePdfViewer
+                url={url}
+                title={paper.title}
+                zoom={zoom}
+                onLoaded={handleViewerLoaded}
+              />
+            ) : (
+              <iframe
+                src={`${url}#toolbar=0&navpanes=0&scrollbar=1`}
+                title={paper.title}
+                onLoad={handleViewerLoaded}
+                className="w-full h-[72vh] border-2 border-[#171717] rounded bg-white"
+              />
+            )
           ) : (
             <div className="w-full h-[72vh] overflow-auto border-2 border-[#171717] rounded bg-white flex items-start justify-center p-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
