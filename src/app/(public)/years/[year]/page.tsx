@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, Clock, CheckCircle2 } from 'lucide-react';
 import { getYearBySlug } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { NativeBannerAd } from '@/components/ads/NativeBannerAd';
 import { SITE_URL } from '@/lib/site-config';
 
 export const revalidate = 120;
@@ -150,6 +151,8 @@ export default async function YearDetailPage({
           </section>
         ))}
       </div>
+
+      <NativeBannerAd className="mt-10" />
     </div>
   );
 }

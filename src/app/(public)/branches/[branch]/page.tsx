@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { getBranchBySlug } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { NativeBannerAd } from '@/components/ads/NativeBannerAd';
 import { SITE_URL } from '@/lib/site-config';
 
 export const revalidate = 120;
@@ -113,6 +114,8 @@ export default async function BranchDetailPage({
           );
         })}
       </div>
+
+      <NativeBannerAd className="mt-10" />
     </div>
   );
 }

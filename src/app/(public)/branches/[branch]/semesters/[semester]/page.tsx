@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { getBranchSemesterDetail } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { NativeBannerAd } from '@/components/ads/NativeBannerAd';
 import { SITE_URL } from '@/lib/site-config';
 
 export const revalidate = 120;
@@ -243,6 +244,8 @@ export default async function BranchSemesterPage({
           <Upload className="w-4 h-4" /> Contribute Paper
         </Link>
       </div>
+
+      <NativeBannerAd className="mt-10" />
     </div>
   );
 }

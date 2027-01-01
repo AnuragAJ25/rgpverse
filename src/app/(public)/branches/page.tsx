@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getHomeOverviewData } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { NativeBannerAd } from '@/components/ads/NativeBannerAd';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_URL } from '@/lib/site-config';
 
@@ -82,6 +83,8 @@ export default async function BranchesPage() {
           </Link>
         ))}
       </div>
+
+      <NativeBannerAd className="mt-10" />
     </div>
   );
 }

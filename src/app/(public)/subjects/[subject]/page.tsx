@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, FileText, Upload, BookOpen } from 'lucide-react';
 import { getSubjectBySlug } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { NativeBannerAd } from '@/components/ads/NativeBannerAd';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_URL } from '@/lib/site-config';
 
@@ -245,6 +246,8 @@ export default async function SubjectSelectionPage({
           <Upload className="w-4 h-4" /> Contribute Paper
         </Link>
       </div>
+
+      <NativeBannerAd className="mt-10" />
     </div>
   );
 }

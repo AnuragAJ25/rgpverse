@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getSelectorBootstrapData } from '@/services/repository';
 import { PaperSelectorFlow } from '@/components/selector/PaperSelectorFlow';
+import { NativeBannerAd } from '@/components/ads/NativeBannerAd';
 import { JsonLd } from '@/components/seo/JsonLd';
 import {
   CONTRIBUTION_EMAIL,
@@ -97,6 +98,7 @@ export default async function HomePage() {
         loadError={data.loadError}
         failedTables={data.failedTables}
       />
+      <NativeBannerAd className="mt-8" />
     </div>
   );
 }
