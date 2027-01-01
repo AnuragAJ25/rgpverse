@@ -1,24 +1,37 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { X, ZoomIn, ZoomOut, RotateCcw, Eye } from 'lucide-react';
 import type { QuestionPaper } from '@/types/database';
 import { formatBytes, getPublicPaperUrl } from '@/lib/utils';
+import {
+  trackPaperView,
+  type PaperAnalyticsContext,
+} from '@/lib/analytics/ga4';
 
 interface ViewOnlyPaperModalProps {
   paper: QuestionPaper;
   subtitle?: string;
+  analyticsContext?: PaperAnalyticsContext;
   onClose: () => void;
 }
 
 export function ViewOnlyPaperModal({
   paper,
   subtitle,
+  analyticsContext,
   onClose,
 }: ViewOnlyPaperModalProps) {
   const [zoom, setZoom] = useState(1);
+  const hasTrackedViewRef = useRef(false);
   const url = getPublicPaperUrl(paper.file_path);
   const isPdf = paper.file_type === 'application/pdf';
+
+  const handleViewerLoaded = () => {
+    if (hasTrackedViewRef.current) return;
+    hasTrackedViewRef.current = true;
+    trackPaperView(paper, analyticsContext);
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -150,6 +163,7 @@ export function ViewOnlyPaperModal({
             <iframe
               src={`${url}#toolbar=0&navpanes=0&scrollbar=1`}
               title={paper.title}
+              onLoad={handleViewerLoaded}
               className="w-full h-[72vh] border-2 border-[#171717] rounded bg-white"
             />
           ) : (
@@ -159,6 +173,7 @@ export function ViewOnlyPaperModal({
                 src={url}
                 alt={paper.title}
                 draggable={false}
+                onLoad={handleViewerLoaded}
                 onContextMenu={(e) => e.preventDefault()}
                 className="max-w-none transition-transform duration-150 origin-top select-none"
                 style={{

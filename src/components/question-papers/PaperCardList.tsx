@@ -11,17 +11,28 @@ import {
 import type { QuestionPaper } from '@/types/database';
 import { formatBytes, getPublicPaperUrl } from '@/lib/utils';
 import { ViewOnlyPaperModal } from '@/components/question-papers/ViewOnlyPaperModal';
+import {
+  trackPaperOpen,
+  type PaperAnalyticsContext,
+} from '@/lib/analytics/ga4';
 
 interface PaperCardListProps {
   papers: QuestionPaper[];
   emptyMessage?: string;
+  analyticsContext?: PaperAnalyticsContext;
 }
 
 export function PaperCardList({
   papers,
   emptyMessage = 'No question papers have been uploaded for this examination yet.',
+  analyticsContext,
 }: PaperCardListProps) {
   const [previewPaper, setPreviewPaper] = useState<QuestionPaper | null>(null);
+
+  const handleOpenPaper = (paper: QuestionPaper) => {
+    trackPaperOpen(paper, analyticsContext);
+    setPreviewPaper(paper);
+  };
 
   if (papers.length === 0) {
     return (
@@ -56,7 +67,7 @@ export function PaperCardList({
               {/* Thumbnail / Preview Header */}
               <button
                 type="button"
-                onClick={() => setPreviewPaper(paper)}
+                onClick={() => handleOpenPaper(paper)}
                 onContextMenu={(e) => e.preventDefault()}
                 className="relative h-44 bg-[#F7F6F2] border-b-2 border-[#171717] flex items-center justify-center overflow-hidden group text-left w-full cursor-pointer select-none"
               >
@@ -118,7 +129,7 @@ export function PaperCardList({
                 <div className="flex items-center gap-2 pt-2 border-t-2 border-[#171717]">
                   <button
                     type="button"
-                    onClick={() => setPreviewPaper(paper)}
+                    onClick={() => handleOpenPaper(paper)}
                     className="nb-btn bg-[#FFD43B] px-3 py-2 text-xs flex-1"
                   >
                     <Eye className="w-3.5 h-3.5" /> View Paper
@@ -134,6 +145,7 @@ export function PaperCardList({
       {previewPaper && (
         <ViewOnlyPaperModal
           paper={previewPaper}
+          analyticsContext={analyticsContext}
           onClose={() => setPreviewPaper(null)}
         />
       )}

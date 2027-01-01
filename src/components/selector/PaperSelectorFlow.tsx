@@ -32,6 +32,11 @@ import {
 } from '@/lib/first-year';
 import { ViewOnlyPaperModal } from '@/components/question-papers/ViewOnlyPaperModal';
 import { ContributeEmailModal } from '@/components/contributions/ContributeEmailModal';
+import {
+  trackEvent,
+  trackPaperOpen,
+  type PaperAnalyticsContext,
+} from '@/lib/analytics/ga4';
 
 type StepNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -186,6 +191,10 @@ export function PaperSelectorFlow({
 
   const handleSelectYear = (yearId: string) => {
     const targetYear = years.find((y) => y.id === yearId);
+    trackEvent('academic_navigation', {
+      step: 'year',
+      year: targetYear?.name,
+    });
     if (yearId !== selectedYearId) {
       setSelectedYearId(yearId);
       setSelectedBranchId(null);
@@ -203,6 +212,12 @@ export function PaperSelectorFlow({
   };
 
   const handleSelectBranch = (branchId: string) => {
+    const targetBranch = branches.find((b) => b.id === branchId);
+    trackEvent('academic_navigation', {
+      step: 'branch',
+      year: selectedYear?.name,
+      branch: targetBranch?.code || targetBranch?.name,
+    });
     if (branchId !== selectedBranchId) {
       setSelectedBranchId(branchId);
       setSelectedSubjectId(null);
@@ -211,6 +226,13 @@ export function PaperSelectorFlow({
   };
 
   const handleSelectSemester = (semesterId: string) => {
+    const targetSemester = semesters.find((s) => s.id === semesterId);
+    trackEvent('academic_navigation', {
+      step: 'semester',
+      year: selectedYear?.name,
+      branch: selectedBranch?.code || selectedBranch?.name,
+      semester: targetSemester?.name,
+    });
     if (semesterId !== selectedSemesterId) {
       setSelectedSemesterId(semesterId);
       setSelectedSubjectId(null);
@@ -219,6 +241,16 @@ export function PaperSelectorFlow({
   };
 
   const handleSelectExamType = (examTypeId: string) => {
+    const targetExamType = examTypes.find((e) => e.id === examTypeId);
+    trackEvent('academic_navigation', {
+      step: 'exam_type',
+      year: selectedYear?.name,
+      branch: selectedBranch?.code || selectedBranch?.name,
+      semester: selectedSemester?.name,
+      mid_sem: targetExamType?.name,
+      subject_code: selectedSubject?.subject_code,
+      subject_name: selectedSubject?.name,
+    });
     if (isFirstYear) {
       setSelectedExamTypeId(examTypeId);
       setStep(6);
@@ -232,6 +264,18 @@ export function PaperSelectorFlow({
   };
 
   const handleSelectSubject = (subjectId: string) => {
+    const targetSubject =
+      firstYearSubjects.find((item) => item.subject.id === subjectId)?.subject ??
+      subjects.find((s) => s.id === subjectId);
+    trackEvent('academic_navigation', {
+      step: 'subject',
+      year: selectedYear?.name,
+      branch: selectedBranch?.code || selectedBranch?.name,
+      semester: selectedSemester?.name,
+      mid_sem: selectedExamType?.name,
+      subject_code: targetSubject?.subject_code,
+      subject_name: targetSubject?.name,
+    });
     setSelectedSubjectId(subjectId);
     if (isFirstYear) {
       // First Year flow: Subject -> Mid Sem 1 / Mid Sem 2
@@ -1033,7 +1077,23 @@ export function PaperSelectorFlow({
                         <div className="flex items-center gap-2 shrink-0">
                           <button
                             type="button"
-                            onClick={() => setPreviewPaper(paper)}
+                            onClick={() => {
+                              const paperContext: PaperAnalyticsContext = {
+                                subjectName: selectedSubject.name,
+                                subjectCode: selectedSubject.subject_code,
+                                branch:
+                                  selectedBranch?.code ||
+                                  selectedBranch?.name ||
+                                  (isFirstYear ? 'First Year' : undefined),
+                                semester:
+                                  selectedSemester?.name ||
+                                  selectedSubject.semesters?.name,
+                                year: selectedYear?.name ?? paper.exam_year,
+                                midSem: selectedExamType.name,
+                              };
+                              trackPaperOpen(paper, paperContext);
+                              setPreviewPaper(paper);
+                            }}
                             className="nb-btn bg-[#FFD43B] px-4 py-2 text-xs flex-1 sm:flex-initial"
                           >
                             <Eye className="w-4 h-4" /> View Paper
@@ -1058,7 +1118,14 @@ export function PaperSelectorFlow({
         </p>
         <button
           type="button"
-          onClick={() => setShowContributeModal(true)}
+          onClick={() => {
+            trackEvent('contribution_modal_open', {
+              subject_code: selectedSubject?.subject_code,
+              subject_name: selectedSubject?.name,
+              mid_sem: selectedExamType?.name,
+            });
+            setShowContributeModal(true);
+          }}
           className="group nb-btn bg-[#B8E0F5] hover:bg-[#FFD43B] px-4 py-2 text-xs sm:text-sm"
         >
           <Mail className="w-4 h-4 transition-transform duration-200 ease-out group-hover:-translate-y-0.5" />
@@ -1088,6 +1155,18 @@ export function PaperSelectorFlow({
               ? `${selectedSubject.name} • ${selectedExamType.name}`
               : undefined
           }
+          analyticsContext={{
+            subjectName: selectedSubject?.name,
+            subjectCode: selectedSubject?.subject_code,
+            branch:
+              selectedBranch?.code ||
+              selectedBranch?.name ||
+              (isFirstYear ? 'First Year' : undefined),
+            semester:
+              selectedSemester?.name || selectedSubject?.semesters?.name,
+            year: selectedYear?.name ?? previewPaper.exam_year,
+            midSem: selectedExamType?.name,
+          }}
           onClose={() => setPreviewPaper(null)}
         />
       )}

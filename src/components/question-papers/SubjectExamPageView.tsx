@@ -102,6 +102,14 @@ export async function SubjectExamPageView({
 
       <PaperCardList
         papers={filteredPapers}
+        analyticsContext={{
+          subjectName: subject.name,
+          subjectCode: subject.subject_code,
+          branch: branch?.code || branch?.name,
+          semester: semester?.name,
+          year: year?.name,
+          midSem: examLabel,
+        }}
         emptyMessage={`No ${examLabel} question papers have been uploaded for ${subject.name} (${subject.subject_code}) yet. Be the first to contribute!`}
       />
     </div>

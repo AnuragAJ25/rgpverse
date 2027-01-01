@@ -7,6 +7,7 @@ import {
   INSTAGRAM_HANDLE,
   INSTAGRAM_URL,
 } from '@/lib/site-config';
+import { trackEvent } from '@/lib/analytics/ga4';
 
 interface ContactModalProps {
   onClose: () => void;
@@ -54,6 +55,11 @@ export function ContactModal({ onClose }: ContactModalProps) {
           {/* Email */}
           <a
             href={`mailto:${CONTRIBUTION_EMAIL}`}
+            onClick={() =>
+              trackEvent('contact_link_click', {
+                link_type: 'email',
+              })
+            }
             className="nb-card nb-card-interactive bg-[#F7F6F2] hover:bg-[#FFD43B]/40 p-4 flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-3 min-w-0">
@@ -77,6 +83,15 @@ export function ContactModal({ onClose }: ContactModalProps) {
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => {
+              trackEvent('contact_link_click', {
+                link_type: 'instagram',
+              });
+              trackEvent('external_link_click', {
+                link_domain: 'instagram.com',
+                link_label: 'Instagram',
+              });
+            }}
             className="nb-card nb-card-interactive bg-[#F7F6F2] hover:bg-[#B8E0F5]/50 p-4 flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-3 min-w-0">

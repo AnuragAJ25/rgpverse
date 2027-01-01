@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, Mail, Copy, Check, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import { CONTRIBUTION_EMAIL } from '@/lib/site-config';
+import { trackEvent } from '@/lib/analytics/ga4';
 
 interface ContributeEmailModalProps {
   onClose: () => void;
@@ -40,6 +41,10 @@ export function ContributeEmailModal({
     try {
       await navigator.clipboard.writeText(CONTRIBUTION_EMAIL);
       setCopied(true);
+      trackEvent('contribution_email_copy', {
+        context_subject: contextSubject,
+        context_exam: contextExam,
+      });
       toast.success('Contribution email copied!');
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -126,6 +131,12 @@ export function ContributeEmailModal({
             </button>
             <a
               href={mailtoHref}
+              onClick={() =>
+                trackEvent('contribution_mailto_click', {
+                  context_subject: contextSubject,
+                  context_exam: contextExam,
+                })
+              }
               className="nb-btn bg-[#FFD43B] px-4 py-2 text-xs sm:text-sm"
             >
               <Mail className="w-4 h-4" />

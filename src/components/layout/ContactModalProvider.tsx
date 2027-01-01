@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState } from 'react';
 import { ContactModal } from '@/components/layout/ContactModal';
+import { trackEvent } from '@/lib/analytics/ga4';
 
 interface ContactModalContextValue {
   openContactModal: () => void;
@@ -20,7 +21,12 @@ export function ContactModalProvider({
 
   return (
     <ContactModalContext.Provider
-      value={{ openContactModal: () => setOpen(true) }}
+      value={{
+        openContactModal: () => {
+          trackEvent('contact_modal_open');
+          setOpen(true);
+        },
+      }}
     >
       {children}
       {open && <ContactModal onClose={() => setOpen(false)} />}

@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Search, X, ArrowRight, Loader2, BookOpen } from 'lucide-react';
+import { trackEvent } from '@/lib/analytics/ga4';
 
 interface SearchSuggestion {
   id: string;
@@ -77,6 +78,9 @@ export function SearchBar({
     const trimmed = query.trim();
     setOpen(false);
     if (trimmed) {
+      trackEvent('search', {
+        search_term: trimmed,
+      });
       router.push(`/search?q=${encodeURIComponent(trimmed)}`);
     } else {
       router.push('/search');
@@ -149,7 +153,13 @@ export function SearchBar({
               <li key={item.id}>
                 <Link
                   href={`/subjects/${item.slug}`}
-                  onClick={() => setOpen(false)}
+                  onClick={() => {
+                    trackEvent('search_suggestion_click', {
+                      subject_code: item.subject_code,
+                      subject_name: item.name,
+                    });
+                    setOpen(false);
+                  }}
                   className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-[#B8E0F5]/40 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
