@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   ADSTERRA_CONFIG,
   isAdExcludedPath,
+  isSocialBarAllowedPath,
 } from '../src/components/ads/adsterra-config';
 
 describe('Adsterra Ads Configuration & Route Exclusions', () => {
@@ -31,5 +32,44 @@ describe('Adsterra Ads Configuration & Route Exclusions', () => {
     expect(isAdExcludedPath('/branches/cse')).toBe(false);
     expect(isAdExcludedPath('/subjects/cs-402-operating-systems')).toBe(false);
     expect(isAdExcludedPath(null)).toBe(false);
+  });
+
+  it('allows Social Bar only on subject detail and mid-sem 1/2 routes', () => {
+    // Allowed routes
+    expect(isSocialBarAllowedPath('/subjects/cs-402-operating-systems')).toBe(
+      true
+    );
+    expect(
+      isSocialBarAllowedPath('/subjects/cs-402-operating-systems/mid-sem-1')
+    ).toBe(true);
+    expect(
+      isSocialBarAllowedPath('/subjects/cs-402-operating-systems/mid-sem-2')
+    ).toBe(true);
+
+    // Excluded public routes
+    expect(isSocialBarAllowedPath('/')).toBe(false);
+    expect(isSocialBarAllowedPath('/years')).toBe(false);
+    expect(isSocialBarAllowedPath('/years/first-year')).toBe(false);
+    expect(isSocialBarAllowedPath('/branches')).toBe(false);
+    expect(isSocialBarAllowedPath('/branches/cse')).toBe(false);
+    expect(
+      isSocialBarAllowedPath('/branches/cse/semesters/semester-4')
+    ).toBe(false);
+    expect(isSocialBarAllowedPath('/about')).toBe(false);
+    expect(isSocialBarAllowedPath('/contact')).toBe(false);
+    expect(isSocialBarAllowedPath('/privacy-policy')).toBe(false);
+    expect(isSocialBarAllowedPath('/terms')).toBe(false);
+    expect(isSocialBarAllowedPath('/contribute')).toBe(false);
+    expect(isSocialBarAllowedPath('/subjects')).toBe(false);
+    expect(
+      isSocialBarAllowedPath('/subjects/cs-402-operating-systems/other')
+    ).toBe(false);
+
+    // Excluded admin / sub-admin routes
+    expect(isSocialBarAllowedPath('/admin')).toBe(false);
+    expect(isSocialBarAllowedPath('/admin/login')).toBe(false);
+    expect(isSocialBarAllowedPath('/sub-admin')).toBe(false);
+    expect(isSocialBarAllowedPath('/sub-admin/login')).toBe(false);
+    expect(isSocialBarAllowedPath(null)).toBe(false);
   });
 });

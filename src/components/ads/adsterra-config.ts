@@ -19,3 +19,10 @@ export function isAdExcludedPath(pathname: string | null): boolean {
     pathname.startsWith('/sub-admin/')
   );
 }
+
+const SOCIAL_BAR_ALLOWED_REGEX = /^\/subjects\/[^/]+(?:\/mid-sem-[12])?\/?$/;
+
+export function isSocialBarAllowedPath(pathname: string | null): boolean {
+  if (!pathname || isAdExcludedPath(pathname)) return false;
+  return SOCIAL_BAR_ALLOWED_REGEX.test(pathname);
+}

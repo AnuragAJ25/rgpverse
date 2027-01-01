@@ -4,6 +4,7 @@ import { Upload } from 'lucide-react';
 import { getSubjectBySlug } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { PaperCardList } from '@/components/question-papers/PaperCardList';
+import { SocialBarAd } from '@/components/ads/SocialBarAd';
 
 interface SubjectExamPageViewProps {
   subjectSlug: string;
@@ -112,6 +113,7 @@ export async function SubjectExamPageView({
         }}
         emptyMessage={`No ${examLabel} question papers have been uploaded for ${subject.name} (${subject.subject_code}) yet. Be the first to contribute!`}
       />
+      <SocialBarAd />
     </div>
   );
 }

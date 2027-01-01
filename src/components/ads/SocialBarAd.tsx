@@ -1,22 +1,34 @@
 'use client';
 
-import Script from 'next/script';
+import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
-import { ADSTERRA_CONFIG, isAdExcludedPath } from '@/components/ads/adsterra-config';
+import {
+  ADSTERRA_CONFIG,
+  isSocialBarAllowedPath,
+} from '@/components/ads/adsterra-config';
 
 export function SocialBarAd() {
   const pathname = usePathname();
+  const isAllowed =
+    ADSTERRA_CONFIG.enableSocialBar && isSocialBarAllowedPath(pathname);
 
-  if (!ADSTERRA_CONFIG.enableSocialBar || isAdExcludedPath(pathname)) {
-    return null;
-  }
+  useEffect(() => {
+    if (!isAllowed || typeof document === 'undefined') return;
 
-  return (
-    <Script
-      id="adsterra-social-bar"
-      src={ADSTERRA_CONFIG.socialBar.scriptSrc}
-      strategy="afterInteractive"
-      data-cfasync="false"
-    />
-  );
+    const { scriptSrc } = ADSTERRA_CONFIG.socialBar;
+    const existingScript = document.querySelector<HTMLScriptElement>(
+      `script[data-adsterra-social-bar="true"], script[src="${scriptSrc}"]`
+    );
+
+    if (existingScript) return;
+
+    const script = document.createElement('script');
+    script.src = scriptSrc;
+    script.async = true;
+    script.setAttribute('data-cfasync', 'false');
+    script.setAttribute('data-adsterra-social-bar', 'true');
+    document.body.appendChild(script);
+  }, [isAllowed]);
+
+  return null;
 }

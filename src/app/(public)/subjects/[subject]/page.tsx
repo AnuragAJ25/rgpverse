@@ -5,6 +5,7 @@ import { ArrowRight, FileText, Upload, BookOpen } from 'lucide-react';
 import { getSubjectBySlug } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { NativeBannerAd } from '@/components/ads/NativeBannerAd';
+import { SocialBarAd } from '@/components/ads/SocialBarAd';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SITE_URL } from '@/lib/site-config';
 
@@ -248,6 +249,7 @@ export default async function SubjectSelectionPage({
       </div>
 
       <NativeBannerAd className="mt-10" />
+      <SocialBarAd />
     </div>
   );
 }
