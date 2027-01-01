@@ -530,53 +530,53 @@ export const MOCK_SUBJECTS: Subject[] = [
   // Sem 5
   makeSubject('cse-s5-cs501', 'br-cse', 'sem-5', 'sch-cse-s5', 'CS-501', 'Theory of Computation'),
   makeSubject('cse-s5-cs502', 'br-cse', 'sem-5', 'sch-cse-s5', 'CS-502', 'Database Management Systems'),
-  makeSubject('cse-s5-cs503', 'br-cse', 'sem-5', 'sch-cse-s5', 'CS-503', 'Departmental Elective', true, 'Departmental Elective'),
-  makeSubject('cse-s5-cs504', 'br-cse', 'sem-5', 'sch-cse-s5', 'CS-504', 'Open Elective', true, 'Open Elective'),
+  makeSubject('cse-s5-cs503', 'br-cse', 'sem-5', 'sch-cse-s5', 'CS-503', 'Cyber Security'),
+  makeSubject('cse-s5-cs504', 'br-cse', 'sem-5', 'sch-cse-s5', 'CS-504', 'Internet and Web Technology'),
 
   makeSubject('aiml-s5-al501', 'br-aiml', 'sem-5', 'sch-aiml-s5', 'AL-501', 'Operating Systems'),
   makeSubject('aiml-s5-al502', 'br-aiml', 'sem-5', 'sch-aiml-s5', 'AL-502', 'Database Management Systems'),
-  makeSubject('aiml-s5-al503', 'br-aiml', 'sem-5', 'sch-aiml-s5', 'AL-503', 'Departmental Elective', true, 'Departmental Elective', ['Information Retrieval', 'Deep Learning', 'Optimization Techniques in Machine Learning']),
-  makeSubject('aiml-s5-al504', 'br-aiml', 'sem-5', 'sch-aiml-s5', 'AL-504', 'Open Elective', true, 'Open Elective', ['AI in Health Care', 'Natural Language Processing', 'Computational Intelligence']),
+  makeSubject('aiml-s5-al503', 'br-aiml', 'sem-5', 'sch-aiml-s5', 'AL-503', 'Deep Learning'),
+  makeSubject('aiml-s5-al504', 'br-aiml', 'sem-5', 'sch-aiml-s5', 'AL-504', 'Natural Language Processing'),
 
   makeSubject('aids-s5-ad501', 'br-aids', 'sem-5', 'sch-aids-s5', 'AD-501', 'Theory of Computation'),
   makeSubject('aids-s5-ad502', 'br-aids', 'sem-5', 'sch-aids-s5', 'AD-502', 'Machine Learning'),
-  makeSubject('aids-s5-ad503', 'br-aids', 'sem-5', 'sch-aids-s5', 'AD-503', 'Departmental Elective', true, 'Departmental Elective'),
-  makeSubject('aids-s5-ad504', 'br-aids', 'sem-5', 'sch-aids-s5', 'AD-504', 'Open Elective', true, 'Open Elective'),
+  makeSubject('aids-s5-ad503', 'br-aids', 'sem-5', 'sch-aids-s5', 'AD-503', 'Internet and Web Technology'),
+  makeSubject('aids-s5-ad504', 'br-aids', 'sem-5', 'sch-aids-s5', 'AD-504', 'Management Information Systems'),
 
   makeSubject('ds-s5-cd501', 'br-ds', 'sem-5', 'sch-ds-s5', 'CD-501', 'Theory of Computation'),
   makeSubject('ds-s5-cd502', 'br-ds', 'sem-5', 'sch-ds-s5', 'CD-502', 'Machine Learning'),
-  makeSubject('ds-s5-cd503', 'br-ds', 'sem-5', 'sch-ds-s5', 'CD-503', 'Departmental Elective', true, 'Departmental Elective', ['Internet and Web Technology', 'Computer Graphics & Multimedia', 'Computer Organization & Architecture']),
-  makeSubject('ds-s5-cd504', 'br-ds', 'sem-5', 'sch-ds-s5', 'CD-504', 'Open Elective', true, 'Open Elective', ['Management Information System', 'Game Theory with Engineering Applications', 'Operations Research']),
+  makeSubject('ds-s5-cd503', 'br-ds', 'sem-5', 'sch-ds-s5', 'CD-503', 'Data Mining & Warehousing'),
+  makeSubject('ds-s5-cd504', 'br-ds', 'sem-5', 'sch-ds-s5', 'CD-504', 'Computer Organization & Architecture (COA)'),
 
   makeSubject('cy-s5-cy501', 'br-cy', 'sem-5', 'sch-cy-s5', 'CY-501', 'OS Internals for Security Support'),
   makeSubject('cy-s5-cy502', 'br-cy', 'sem-5', 'sch-cy-s5', 'CY-502', 'Design and Analysis of Algorithms'),
-  makeSubject('cy-s5-cy503', 'br-cy', 'sem-5', 'sch-cy-s5', 'CY-503', 'Departmental Elective', true, 'Departmental Elective', ['Biometric Techniques for Security', 'Network Security', 'Data Security']),
-  makeSubject('cy-s5-cy504', 'br-cy', 'sem-5', 'sch-cy-s5', 'CY-504', 'Open Elective', true, 'Open Elective', ['Cyber Law & Intellectual Property Rights', 'Internet of Things', 'Computer Organization & Architecture']),
+  makeSubject('cy-s5-cy503', 'br-cy', 'sem-5', 'sch-cy-s5', 'CY-503', 'Network Security'),
+  makeSubject('cy-s5-cy504', 'br-cy', 'sem-5', 'sch-cy-s5', 'CY-504', 'Cyber Law & Intellectual Property Rights'),
 
   makeSubject('ece-s5-ec501', 'br-ece', 'sem-5', 'sch-ece-s5', 'EC 501', 'Microprocessor & its Application'),
   makeSubject('ece-s5-ec502', 'br-ece', 'sem-5', 'sch-ece-s5', 'EC 502', 'Digital Communication'),
-  makeSubject('ece-s5-ec503', 'br-ece', 'sem-5', 'sch-ece-s5', 'EC 503', 'Departmental Elective', true, 'Departmental Elective', ['CNTL', 'Mobile Communication', 'Advanced Control System']),
-  makeSubject('ece-s5-ec504', 'br-ece', 'sem-5', 'sch-ece-s5', 'EC 504', 'Open Elective', true, 'Open Elective', ['EMT (Electro Magnetic Theory)', 'Computer System Organisation', 'Process Control Instrumentation']),
+  makeSubject('ece-s5-ec503', 'br-ece', 'sem-5', 'sch-ece-s5', 'EC 503', 'Communication System Design'),
+  makeSubject('ece-s5-ec504', 'br-ece', 'sem-5', 'sch-ece-s5', 'EC 504', 'Transmission Lines'),
 
   makeSubject('ecact-s5-ea501', 'br-ecact', 'sem-5', 'sch-ecact-s5', 'EA501', 'Digital Signal Processing'),
   makeSubject('ecact-s5-ea502', 'br-ecact', 'sem-5', 'sch-ecact-s5', 'EA502', 'Electromagnetic Theory and Transmission Lines'),
-  makeSubject('ecact-s5-ea503', 'br-ecact', 'sem-5', 'sch-ecact-s5', 'EA503', 'Departmental Elective', true, 'Departmental Elective', ['Wireless and Cellular Communications', 'Detection and Estimation Theory', 'Microprocessor and Microcontroller']),
-  makeSubject('ecact-s5-ea504', 'br-ecact', 'sem-5', 'sch-ecact-s5', 'EA504', 'Open Elective', true, 'Open Elective', ['Applied Linear Algebra', 'Computer System Organization', 'VLSI Design']),
+  makeSubject('ecact-s5-ea503', 'br-ecact', 'sem-5', 'sch-ecact-s5', 'EA503', 'Electrical Power & Generation Economy'),
+  makeSubject('ecact-s5-ea504', 'br-ecact', 'sem-5', 'sch-ecact-s5', 'EA504', 'Electromagnetic Theory'),
 
   makeSubject('ee-s5-ee501', 'br-ee', 'sem-5', 'sch-ee-s5', 'EE 501', 'Electrical Machine-II'),
   makeSubject('ee-s5-ee502', 'br-ee', 'sem-5', 'sch-ee-s5', 'EE 502', 'Power Electronics'),
-  makeSubject('ee-s5-ee503', 'br-ee', 'sem-5', 'sch-ee-s5', 'EE 503', 'Departmental Elective-I', true, 'Departmental Elective-I', ['Electrical Power Generation & Economy', 'Applied Instrumentation', 'Electrical Engineering Material']),
-  makeSubject('ee-s5-ee504', 'br-ee', 'sem-5', 'sch-ee-s5', 'EE 504', 'Open Elective-I', true, 'Open Elective-I', ['Industrial Electronics', 'Signal and System', 'Digital Control System']),
+  makeSubject('ee-s5-ee503', 'br-ee', 'sem-5', 'sch-ee-s5', 'EE 503', 'Electrical Power Generation & Economy'),
+  makeSubject('ee-s5-ee504', 'br-ee', 'sem-5', 'sch-ee-s5', 'EE 504', 'Signal and Systems'),
 
   makeSubject('me-s5-me501', 'br-me', 'sem-5', 'sch-me-s5', 'ME 501', 'I C Engines'),
   makeSubject('me-s5-me502', 'br-me', 'sem-5', 'sch-me-s5', 'ME 502', 'Mechanical Vibration'),
-  makeSubject('me-s5-me503', 'br-me', 'sem-5', 'sch-me-s5', 'ME 503', 'Departmental Elective', true, 'Departmental Elective', ['Mechatronics', 'Dynamics of Machine', 'Alternate Automotive Fuels & Emissions']),
-  makeSubject('me-s5-me504', 'br-me', 'sem-5', 'sch-me-s5', 'ME 504', 'Open Elective', true, 'Open Elective', ['Industrial Engineering & Ergonomics', 'TQM and SQC', 'Finite Element Method']),
+  makeSubject('me-s5-me503', 'br-me', 'sem-5', 'sch-me-s5', 'ME 503', 'Dynamics of Machines'),
+  makeSubject('me-s5-me504', 'br-me', 'sem-5', 'sch-me-s5', 'ME 504', 'Industrial Engineering & Ergonomics'),
 
   makeSubject('ce-s5-ce501', 'br-ce', 'sem-5', 'sch-ce-s5', 'CE-501', 'Fluid Mechanics I'),
   makeSubject('ce-s5-ce502', 'br-ce', 'sem-5', 'sch-ce-s5', 'CE-502', 'Transportation Engg II'),
-  makeSubject('ce-s5-ce503', 'br-ce', 'sem-5', 'sch-ce-s5', 'CE-503', 'Departmental Elective', true, 'Departmental Elective', ['Structural Analysis-II', 'Construction Planning and Management', 'Quantity Surveying & Costing', 'Marine Construction']),
-  makeSubject('ce-s5-ce504', 'br-ce', 'sem-5', 'sch-ce-s5', 'CE-504', 'Open Elective', true, 'Open Elective', ['Urban and Town Planning', 'Remote Sensing and GIS', 'Renewable Energy Resources', 'Entrepreneurship Development and Management']),
+  makeSubject('ce-s5-ce503', 'br-ce', 'sem-5', 'sch-ce-s5', 'CE-503', 'Quantity Surveying & Costing'),
+  makeSubject('ce-s5-ce504', 'br-ce', 'sem-5', 'sch-ce-s5', 'CE-504', 'Urban and Town Planning'),
 ];
 
 const subjectById = new Map(MOCK_SUBJECTS.map((s) => [s.id, s]));

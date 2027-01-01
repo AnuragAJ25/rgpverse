@@ -2,10 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Mail, ArrowLeft } from 'lucide-react';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
-
-const CONTRIBUTION_EMAIL =
-  process.env.NEXT_PUBLIC_CONTRIBUTION_EMAIL?.trim() ||
-  'contributions@rgpverse.in';
+import { CONTRIBUTION_EMAIL } from '@/lib/site-config';
 
 export const metadata: Metadata = {
   title: 'Contribute to RGPVERSE',

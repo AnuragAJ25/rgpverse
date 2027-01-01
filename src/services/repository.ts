@@ -1,5 +1,6 @@
 import { createPublicClient } from '@/lib/supabase/server';
 import { getSupabaseEnv } from '@/lib/supabase/env';
+import { sortSubjectsByCode } from '@/lib/subject-sort';
 import {
   MOCK_ACADEMIC_YEARS,
   MOCK_BRANCHES,
@@ -148,7 +149,7 @@ export async function getSelectorBootstrapData(): Promise<SelectorBootstrapData>
     branches: (branchesRes.data ?? []) as Branch[],
     semesters: (semestersRes.data ?? []) as Semester[],
     examTypes: (examTypesRes.data ?? []) as ExaminationType[],
-    subjects: (subjectsRes.data ?? []) as Subject[],
+    subjects: sortSubjectsByCode((subjectsRes.data ?? []) as Subject[]),
     papers: (papersRes.data ?? []) as QuestionPaper[],
     loadError: firstErrorMessage,
     failedTables,

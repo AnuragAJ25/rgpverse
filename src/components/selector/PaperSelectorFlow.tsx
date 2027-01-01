@@ -25,6 +25,7 @@ import type {
   Subject,
 } from '@/types/database';
 import { formatBytes } from '@/lib/utils';
+import { sortSubjectsByCode } from '@/lib/subject-sort';
 import {
   resolveFirstYearSubjects,
   type ResolvedFirstYearSubject,
@@ -123,10 +124,10 @@ export function PaperSelectorFlow({
     return semesters.filter((s) => s.academic_year_id === selectedYearId);
   }, [semesters, selectedYearId]);
 
-  // Verified subjects for the selected branch & semester (filtered by exam availability)
+  // Verified subjects for the selected branch & semester (filtered by exam availability & sorted numerically by code)
   const availableSubjects = useMemo(() => {
     if (!selectedBranchId || !selectedSemesterId) return [];
-    return subjects.filter((sub) => {
+    const filtered = subjects.filter((sub) => {
       if (sub.branch_id !== selectedBranchId) return false;
       if (sub.semester_id !== selectedSemesterId) return false;
       if (selectedExamType?.code === 'mid_sem_1' && !sub.has_mid_sem_1)
@@ -135,6 +136,7 @@ export function PaperSelectorFlow({
         return false;
       return true;
     });
+    return sortSubjectsByCode(filtered);
   }, [subjects, selectedBranchId, selectedSemesterId, selectedExamType]);
 
   // Detect whether multiple schemes exist in this branch + semester

@@ -20,6 +20,7 @@ import type {
   Subject,
 } from '@/types/database';
 import { formatBytes } from '@/lib/utils';
+import { sortSubjectsByCode } from '@/lib/subject-sort';
 import { resolveFirstYearSubjects } from '@/lib/first-year';
 
 export interface SubAdminSubmissionRow {
@@ -99,11 +100,12 @@ export function SubAdminDashboardClient({
     if (isFirstYear) {
       return firstYearSubjects.map((item) => item.subject);
     }
-    return subjects.filter((sub) => {
+    const filtered = subjects.filter((sub) => {
       if (branchId && sub.branch_id !== branchId) return false;
       if (semesterId && sub.semester_id !== semesterId) return false;
       return true;
     });
+    return sortSubjectsByCode(filtered);
   }, [isFirstYear, firstYearSubjects, subjects, branchId, semesterId]);
 
   const refreshSubmissions = async () => {

@@ -7,6 +7,7 @@ import {
   validateSubAdminUploadFile,
 } from '../src/lib/validations/contribution';
 import { resolveFirstYearSubjects } from '../src/lib/first-year';
+import { sortSubjectsByCode } from '../src/lib/subject-sort';
 import { MOCK_SUBJECTS } from '../src/lib/mock/data';
 import { checkRateLimit } from '../src/lib/rate-limit';
 import { slugify } from '../src/lib/utils';
@@ -134,5 +135,44 @@ describe('RGPVERSE Validation & Security Helpers', () => {
     expect(groupA[2].slot.name).toBe('English for Communication');
     expect(groupB[3].slot.categoryCode).toBe('ESC-5');
     expect(groupB[3].slot.name).toBe('Basic Civil Engineering & Mechanics');
+  });
+
+  it('sorts subjects numerically by course number (301/401/501 first)', () => {
+    const sem3EE = sortSubjectsByCode([
+      { subject_code: 'EE302' },
+      { subject_code: 'EE305' },
+      { subject_code: 'ES301' },
+      { subject_code: 'EE304' },
+      { subject_code: 'EE303' },
+    ]);
+    expect(sem3EE.map((s) => s.subject_code)).toEqual([
+      'ES301',
+      'EE302',
+      'EE303',
+      'EE304',
+      'EE305',
+    ]);
+
+    const sem4AIDS = sortSubjectsByCode([
+      { subject_code: 'AD405' },
+      { subject_code: 'BT401' },
+      { subject_code: 'AD402' },
+    ]);
+    expect(sem4AIDS.map((s) => s.subject_code)).toEqual([
+      'BT401',
+      'AD402',
+      'AD405',
+    ]);
+
+    const sem4ME = sortSubjectsByCode([
+      { subject_code: 'ME-403' },
+      { subject_code: 'ES-401' },
+      { subject_code: 'ME-402' },
+    ]);
+    expect(sem4ME.map((s) => s.subject_code)).toEqual([
+      'ES-401',
+      'ME-402',
+      'ME-403',
+    ]);
   });
 });

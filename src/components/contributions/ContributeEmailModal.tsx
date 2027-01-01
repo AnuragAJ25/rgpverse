@@ -3,10 +3,7 @@
 import { useState, useEffect } from 'react';
 import { X, Mail, Copy, Check, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
-
-const CONTRIBUTION_EMAIL =
-  process.env.NEXT_PUBLIC_CONTRIBUTION_EMAIL?.trim() ||
-  'contributions@rgpverse.in';
+import { CONTRIBUTION_EMAIL } from '@/lib/site-config';
 
 interface ContributeEmailModalProps {
   onClose: () => void;
