@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { getBranchSemesterDetail } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { SITE_URL } from '@/lib/site-config';
 
 export const revalidate = 120;
 
@@ -23,8 +24,11 @@ export async function generateMetadata({
   const data = await getBranchSemesterDetail(branch, semester);
   if (!data) return { title: 'Semester Not Found' };
   return {
-    title: `${data.branch.code} ${data.semester.name} Subjects`,
-    description: `Browse verified RGPV theory subjects and Mid-Sem question papers for ${data.branch.name} ${data.semester.name}.`,
+    title: `${data.branch.code} ${data.semester.name} RGPV Question Papers`,
+    description: `Browse verified RGPV theory subjects and Mid-Sem 1 & Mid-Sem 2 question papers for ${data.branch.name} ${data.semester.name}.`,
+    alternates: {
+      canonical: `${SITE_URL}/branches/${branch}/semesters/${semester}`,
+    },
   };
 }
 

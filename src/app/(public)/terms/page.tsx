@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { SITE_URL } from '@/lib/site-config';
 
 export const metadata: Metadata = {
   title: 'Terms of Use',
   description: 'Terms of Use for RGPVERSE academic question paper repository.',
+  alternates: {
+    canonical: `${SITE_URL}/terms`,
+  },
 };
 
 export default function TermsPage() {

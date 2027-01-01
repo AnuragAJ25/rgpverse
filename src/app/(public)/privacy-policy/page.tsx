@@ -1,9 +1,13 @@
 import type { Metadata } from 'next';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { SITE_URL } from '@/lib/site-config';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: 'RGPVERSE Privacy Policy for students and contributors.',
+  alternates: {
+    canonical: `${SITE_URL}/privacy-policy`,
+  },
 };
 
 export default function PrivacyPolicyPage() {

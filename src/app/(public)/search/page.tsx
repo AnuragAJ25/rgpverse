@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   title: 'Search Question Papers',
   description:
     'Search RGPV subjects, subject codes, branches, and Mid-Sem question papers.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default async function SearchPage({

@@ -5,9 +5,12 @@ import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
 import { CONTRIBUTION_EMAIL } from '@/lib/site-config';
 
 export const metadata: Metadata = {
-  title: 'Contribute to RGPVERSE',
+  title: 'Contribute Question Papers',
   description:
-    'Share RGPV Mid Sem 1 and Mid Sem 2 question papers via our official contribution email.',
+    'Share LNCT & RGPV Mid Sem 1 and Mid Sem 2 question papers via our official contribution email.',
+  alternates: {
+    canonical: 'https://www.rgpverse.online/contribute',
+  },
 };
 
 export default function ContributePage() {

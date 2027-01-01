@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { SITE_URL } from '@/lib/site-config';
 
 export const metadata: Metadata = {
   title: 'About RGPVERSE',
   description:
-    'Learn about RGPVERSE, the open-access RGPV Bhopal Mid-Semester question paper repository.',
+    'Learn about RGPVERSE, an independent student academic resource repository for LNCT Bhopal students studying under RGPV University.',
+  alternates: {
+    canonical: `${SITE_URL}/about`,
+  },
 };
 
 export default function AboutPage() {

@@ -4,6 +4,8 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, FileText, Upload, BookOpen } from 'lucide-react';
 import { getSubjectBySlug } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { SITE_URL } from '@/lib/site-config';
 
 export const revalidate = 120;
 
@@ -16,8 +18,11 @@ export async function generateMetadata({
   const data = await getSubjectBySlug(subject);
   if (!data) return { title: 'Subject Not Found' };
   return {
-    title: `${data.subject.subject_code} ${data.subject.name}`,
-    description: `Browse Mid Sem 1 and Mid Sem 2 question papers for ${data.subject.name} (${data.subject.subject_code}).`,
+    title: `${data.subject.subject_code} ${data.subject.name} RGPV Mid-Sem Papers`,
+    description: `Browse RGPV Mid Sem 1 and Mid Sem 2 question papers for ${data.subject.name} (${data.subject.subject_code}) on RGPVERSE.`,
+    alternates: {
+      canonical: `${SITE_URL}/subjects/${subject}`,
+    },
   };
 }
 
@@ -47,6 +52,36 @@ export default async function SubjectSelectionPage({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: `${SITE_URL}/`,
+            },
+            ...(branch
+              ? [
+                  {
+                    '@type': 'ListItem',
+                    position: 2,
+                    name: branch.code,
+                    item: `${SITE_URL}/branches/${branch.slug}`,
+                  },
+                ]
+              : []),
+            {
+              '@type': 'ListItem',
+              position: branch ? 3 : 2,
+              name: `${subject.subject_code} ${subject.name}`,
+              item: `${SITE_URL}/subjects/${subject.slug}`,
+            },
+          ],
+        }}
+      />
       <Breadcrumbs
         items={[
           ...(year ? [{ label: year.name, href: `/years/${year.slug}` }] : []),

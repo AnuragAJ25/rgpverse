@@ -3,11 +3,16 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { getHomeOverviewData } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { SITE_URL } from '@/lib/site-config';
 
 export const metadata: Metadata = {
-  title: 'Engineering Branches',
+  title: 'RGPV Engineering Branches — CSE, AIML, AIDS, DS, CY, ECE, EE, ME, CE',
   description:
-    'Browse all 10 RGPV engineering branches including CSE, AIML, AIDS, Data Science, Cyber Security, ECE, ECACT, Electrical, Mechanical, and Civil.',
+    'Browse RGPV branch-wise Mid-Sem question papers for CSE, AIML, AIDS, Data Science, Cyber Security, ECE, ECACT, Electrical, Mechanical, and Civil Engineering.',
+  alternates: {
+    canonical: `${SITE_URL}/branches`,
+  },
 };
 
 export const revalidate = 120;
@@ -17,6 +22,26 @@ export default async function BranchesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: `${SITE_URL}/`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Branches',
+              item: `${SITE_URL}/branches`,
+            },
+          ],
+        }}
+      />
       <Breadcrumbs items={[{ label: 'Branches' }]} backHref="/" backLabel="Home" />
 
       <div className="mb-8 space-y-2">

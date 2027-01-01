@@ -10,10 +10,10 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[#F7F6F2] border-b-2 border-[#171717] nb-animate-nav">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 md:py-0 md:h-20 flex flex-wrap md:flex-nowrap items-center justify-between gap-x-4 gap-y-2">
         <Link
           href="/"
-          className="flex items-center group transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 min-w-0"
+          className="order-1 flex items-center group transition-transform duration-200 hover:-translate-y-0.5 active:translate-y-0 shrink-0"
           aria-label="RGPVERSE - Your Academic Universe"
         >
           <Image
@@ -22,14 +22,18 @@ export function Navbar() {
             width={1600}
             height={534}
             priority
-            className="h-10 sm:h-14 w-auto object-contain transition-transform duration-200 ease-out group-hover:scale-[1.03]"
+            className="h-10 sm:h-12 md:h-14 w-auto object-contain transition-transform duration-200 ease-out group-hover:scale-[1.03]"
           />
         </Link>
+
+        <p className="order-3 md:order-2 w-full md:w-auto flex-1 text-center font-heading font-bold text-base sm:text-lg lg:text-xl tracking-tight text-[#171717] leading-snug">
+          LNCT Mid-Sem Question Paper Bank
+        </p>
 
         <button
           type="button"
           onClick={() => contactModal?.openContactModal()}
-          className="nb-btn bg-[#FFD43B] hover:bg-[#FFD43B]/90 px-3.5 sm:px-4 py-2 text-xs sm:text-sm shrink-0"
+          className="order-2 md:order-3 nb-btn bg-[#FFD43B] hover:bg-[#FFD43B]/90 px-3.5 sm:px-4 py-2 text-xs sm:text-sm shrink-0"
         >
           <Mail className="w-4 h-4" />
           <span>Contact</span>

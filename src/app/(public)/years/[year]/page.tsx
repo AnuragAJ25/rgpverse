@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, Clock, CheckCircle2 } from 'lucide-react';
 import { getYearBySlug } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { SITE_URL } from '@/lib/site-config';
 
 export const revalidate = 120;
 
@@ -16,8 +17,11 @@ export async function generateMetadata({
   const data = await getYearBySlug(yearSlug);
   if (!data) return { title: 'Year Not Found' };
   return {
-    title: `${data.year.name} Question Papers`,
-    description: `Browse RGPV ${data.year.name} branches, semesters, and Mid-Sem question papers.`,
+    title: `${data.year.name} RGPV & LNCT Question Papers`,
+    description: `Browse RGPV ${data.year.name} branches, semesters, and Mid-Sem 1 & Mid-Sem 2 question papers.`,
+    alternates: {
+      canonical: `${SITE_URL}/years/${yearSlug}`,
+    },
   };
 }
 

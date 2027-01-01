@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
 import { getBranchBySlug } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { SITE_URL } from '@/lib/site-config';
 
 export const revalidate = 120;
 
@@ -16,8 +17,11 @@ export async function generateMetadata({
   const data = await getBranchBySlug(branchSlug);
   if (!data) return { title: 'Branch Not Found' };
   return {
-    title: `${data.branch.name} (${data.branch.code})`,
-    description: `Browse semesters and Mid-Sem question papers for ${data.branch.name}.`,
+    title: `${data.branch.name} (${data.branch.code}) RGPV Question Papers`,
+    description: `Browse semester-wise RGPV Mid-Sem 1 & Mid-Sem 2 question papers for ${data.branch.name} (${data.branch.code}).`,
+    alternates: {
+      canonical: `${SITE_URL}/branches/${branchSlug}`,
+    },
   };
 }
 

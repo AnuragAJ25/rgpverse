@@ -3,11 +3,16 @@ import Link from 'next/link';
 import { ArrowRight, Layers } from 'lucide-react';
 import { getHomeOverviewData } from '@/services/repository';
 import { Breadcrumbs } from '@/components/navigation/Breadcrumbs';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { SITE_URL } from '@/lib/site-config';
 
 export const metadata: Metadata = {
-  title: 'Academic Years',
+  title: 'RGPV Academic Years — 1st to 4th Year Question Papers',
   description:
-    'Browse RGPV question papers by academic year (1st Year to 4th Year).',
+    'Browse RGPV B.Tech & LNCT Mid-Sem question papers by academic year (First Year to Fourth Year).',
+  alternates: {
+    canonical: `${SITE_URL}/years`,
+  },
 };
 
 export const revalidate = 120;
@@ -17,6 +22,26 @@ export default async function YearsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: `${SITE_URL}/`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Academic Years',
+              item: `${SITE_URL}/years`,
+            },
+          ],
+        }}
+      />
       <Breadcrumbs items={[{ label: 'Academic Years' }]} backHref="/" backLabel="Home" />
 
       <div className="mb-8 space-y-2">

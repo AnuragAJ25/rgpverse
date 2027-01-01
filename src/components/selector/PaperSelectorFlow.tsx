@@ -446,13 +446,13 @@ export function PaperSelectorFlow({
               >
                 STEP 01
               </span>
-              <h1
+              <h2
                 className="font-heading font-bold text-2xl sm:text-3xl flex items-center gap-2.5 nb-stagger-card"
                 style={{ animationDelay: '90ms' }}
               >
                 <GraduationCap className="w-7 h-7" strokeWidth={2.5} />
                 <span>Select Academic Year</span>
-              </h1>
+              </h2>
               <p
                 className="text-sm text-[#525252] nb-stagger-card"
                 style={{ animationDelay: '130ms' }}

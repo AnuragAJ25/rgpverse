@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Space_Grotesk, Inter } from 'next/font/google';
 import { Toaster } from 'sonner';
+import { SITE_URL } from '@/lib/site-config';
 import './globals.css';
 
 const spaceGrotesk = Space_Grotesk({
@@ -15,34 +16,70 @@ const inter = Inter({
   display: 'swap',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'RGPVERSE — RGPV Question Paper Repository',
+    default: 'LNCT Mid-Sem Question Paper Bank | RGPVERSE',
     template: '%s | RGPVERSE',
   },
   description:
-    'Centralized RGPV Bhopal question paper repository organized by academic year, branch, semester, Mid Sem 1 & Mid Sem 2, and subject. Free public access for all RGPV students.',
+    'Access LNCT Bhopal Mid-Sem question papers under RGPV University. Browse B.Tech question papers by academic year, branch, semester and subject. Find Mid-Sem 1 and Mid-Sem 2 papers on RGPVERSE.',
   keywords: [
-    'RGPV',
-    'RGPV Question Papers',
-    'RGPV Mid Sem Papers',
-    'RGPV Bhopal',
-    'Engineering Question Papers',
+    'RGPV Question Paper',
+    'LNCT Mid-Sem Question Paper',
+    'RGPV Mid Sem Question Paper',
+    'LNCT Question Paper Bank',
+    'RGPV Previous Year Question Papers',
+    'RGPV BTech Question Papers',
+    'LNCT Bhopal Previous Year Papers',
+    'RGPV Mid Sem 1 Question Paper',
+    'RGPV Mid Sem 2 Question Paper',
+    'RGPV CSE Question Papers',
+    'RGPV AIML Question Papers',
+    'RGPV AIDS Question Papers',
+    'RGPV Data Science Question Papers',
+    'RGPV ECE Question Papers',
+    'RGPV Engineering Question Papers',
+    'RGPV Semester Wise Question Papers',
+    'RGPV Branch Wise Question Papers',
     'RGPVERSE',
   ],
+  alternates: {
+    canonical: `${SITE_URL}/`,
+  },
   openGraph: {
     type: 'website',
+    locale: 'en_IN',
+    url: `${SITE_URL}/`,
     siteName: 'RGPVERSE',
-    title: 'RGPVERSE — Your RGPV Question Paper Library',
+    title: 'LNCT Mid-Sem Question Paper Bank | RGPVERSE',
     description:
-      'Find previous RGPV examination papers, prepare smarter, and contribute to your academic community.',
+      'Access LNCT Bhopal Mid-Sem question papers under RGPV University. Browse B.Tech question papers by academic year, branch, semester and subject.',
+    images: [
+      {
+        url: `${SITE_URL}/rgpverse-logo.jpeg`,
+        width: 1600,
+        height: 534,
+        alt: 'RGPVERSE - Your Academic Universe',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'LNCT Mid-Sem Question Paper Bank | RGPVERSE',
+    description:
+      'Access LNCT Bhopal Mid-Sem question papers under RGPV University. Browse B.Tech Mid-Sem 1 and Mid-Sem 2 papers on RGPVERSE.',
+    images: [`${SITE_URL}/rgpverse-logo.jpeg`],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
 };
 
