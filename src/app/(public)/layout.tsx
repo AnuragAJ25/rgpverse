@@ -2,6 +2,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { ContactModalProvider } from '@/components/layout/ContactModalProvider';
 import { GoogleAnalytics } from '@/components/analytics/GoogleAnalytics';
+import { WhatsAppFloatingButton } from '@/components/layout/WhatsAppFloatingButton';
 
 export default function PublicLayout({
   children,
@@ -15,6 +16,7 @@ export default function PublicLayout({
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
+        <WhatsAppFloatingButton />
       </div>
     </ContactModalProvider>
   );
